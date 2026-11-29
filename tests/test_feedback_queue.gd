@@ -58,4 +58,13 @@ func run() -> void:
 
 	Feedback.clear()
 	check(not Feedback.is_speaking(), "clear vacía la cola")
+
+	# La música baja mientras habla el copiloto y regresa al terminar.
+	var bus := AudioServer.get_bus_index(AudioManager.BUS_MUSIC)
+	await wait(AudioManager.duck_release + 0.3)
+	Feedback.show_info("PONTE_CINTURON")
+	await wait(0.4)
+	check(AudioServer.get_bus_volume_db(bus) < AudioManager.music_volume_db - 5.0, "la música baja cuando habla el copiloto")
+	await wait(Feedback.message_duration("PONTE_CINTURON") + AudioManager.duck_release + 0.2)
+	check(absf(AudioServer.get_bus_volume_db(bus) - AudioManager.music_volume_db) < 0.5, "y regresa a su volumen al terminar")
 	await close_scene(level)

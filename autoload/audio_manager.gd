@@ -27,7 +27,11 @@ const LOOPS := {
 }
 
 ## Volumen de la música (bajito para que la voz del copiloto se entienda).
-@export var music_volume_db: float = -14.0
+@export var music_volume_db: float = -18.0
+## Cuánto baja la música mientras habla el copiloto, y en cuántos segundos
+## regresa al terminar la voz.
+@export var duck_db: float = 9.0
+@export var duck_release: float = 0.5
 ## Volumen de los efectos.
 @export var sfx_volume_db: float = -4.0
 ## Volumen de cada bucle (el motor suena todo el nivel: va más bajo).
@@ -43,6 +47,9 @@ var _loops: Dictionary[StringName, AudioStreamPlayer] = {}
 var _music: AudioStreamPlayer
 var _music_tween: Tween
 var _cache: Dictionary[StringName, AudioStream] = {}
+var _duck_tween: Tween
+## Cada voz nueva invalida el regreso de volumen de la anterior.
+var _duck_id: int = 0
 
 
 func _init() -> void:
@@ -62,6 +69,8 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.bus = BUS_MUSIC
 	add_child(_music)
+	# Feedback se carga después de este autoload: se conecta al final del cuadro.
+	_connect_voice_duck.call_deferred()
 	# Los bucles y la música del nivel los apaga BridgeClient con
 	# stop_level_audio() ANTES de cambiar de escena. No se usa scene_changed:
 	# llega después del _ready del nivel nuevo y apagaría el motor recién prendido.
@@ -186,6 +195,32 @@ func set_music_enabled(enabled: bool) -> void:
 
 
 # --- Internos -----------------------------------------------------------------
+
+func _connect_voice_duck() -> void:
+	var feedback := get_node_or_null(^"/root/Feedback")
+	if feedback != null and feedback.has_signal(&"voice_played"):
+		feedback.voice_played.connect(_duck_for_voice)
+
+
+## Mientras habla el copiloto, la música baja duck_db y luego regresa sola.
+func _duck_for_voice(_message_key: String, length: float) -> void:
+	_duck_id += 1
+	var id := _duck_id
+	var bus := AudioServer.get_bus_index(BUS_MUSIC)
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	_duck_tween.tween_method(_set_music_bus_db, AudioServer.get_bus_volume_db(bus), music_volume_db - duck_db, 0.15)
+	await get_tree().create_timer(length).timeout
+	if id != _duck_id:
+		return
+	_duck_tween = create_tween()
+	_duck_tween.tween_method(_set_music_bus_db, AudioServer.get_bus_volume_db(bus), music_volume_db, duck_release)
+
+
+func _set_music_bus_db(value: float) -> void:
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS_MUSIC), value)
+
 
 func _sfx_stream(file_name: StringName) -> AudioStream:
 	if _cache.has(file_name):

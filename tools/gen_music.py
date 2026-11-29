@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # Creación y desarrollo: Dylan Isaac Mancilla López
-"""Genera la música de RutaKids (chiptune suave) y la convierte a .ogg con ffmpeg.
+"""Genera la música de RutaKids y la convierte a .ogg con ffmpeg.
 
-- assets/audio/musica/nivel.ogg: bucle alegre y tranquilo en Do mayor, 100 BPM,
-  32 compases (76.8 s). Las colas de las notas y el eco se "envuelven" al inicio,
-  así el final empata con el principio sin costura.
+- assets/audio/musica/nivel.ogg: bucle de juego de carreras, alegre y con ritmo,
+  en Do mayor a 132 BPM y 64 compases (unos 116 s, para que no se sienta
+  repetitivo): batería constante, bajo en octavos, acordes y una melodía que
+  cambia por secciones (A, A', B, puente sin bombo, A final). Las colas de las
+  notas y el eco se "envuelven" al inicio: el final empata con el principio.
+  La versión anterior (100 BPM, más lenta) sigue en render_level_loop_calmo().
 - assets/audio/musica/menu_jingle.ogg: jingle corto (unos 4 s, sin bucle).
 
 Solo usa numpy y ffmpeg (sin internet). Determinista: misma partitura, mismo audio.
@@ -168,7 +171,7 @@ def add(buf: np.ndarray, x: np.ndarray, at: float, gain: float) -> None:
     np.add.at(buf, idx, x * gain)
 
 
-def render_level_loop() -> np.ndarray:
+def render_level_loop_calmo() -> np.ndarray:
     bars = sum(len(s[0]) for s in SECTIONS)
     total = bars * 4 * BEAT
     lead = np.zeros(int(round(total * SR)))
@@ -206,6 +209,144 @@ def render_level_loop() -> np.ndarray:
     spec = np.fft.rfft(mix)
     f = np.fft.rfftfreq(len(mix), 1 / SR)
     mix = np.fft.irfft(spec / np.sqrt(1 + (f / 6000) ** 4), len(mix))
+    return mix
+
+
+# --- Carreras (nivel.ogg) -----------------------------------------------------
+
+RACE_BPM = 132
+RB = 60 / RACE_BPM  # un tiempo
+
+
+def race_lead(m: int, beats: float) -> np.ndarray:
+    """Melodía: pulso al 30 % con un poco de vibrato, brillante pero no chillón."""
+    dur = beats * RB
+    n = int((dur + 0.12) * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.005 * np.sin(2 * np.pi * 6 * t) * np.clip((t - 0.15) / 0.15, 0, 1)
+    return pulse(hz(m), np.cumsum(vib) / SR, 0.3, 10) * adsr(n, 0.005, 0.06, 0.7, 0.08, hold=dur * 0.85)
+
+
+def race_bass(m: int) -> np.ndarray:
+    """Bajo de octavo: pulso grave con ataque marcado (el "motor" de la canción)."""
+    dur = RB / 2
+    n = int((dur + 0.03) * SR)
+    t = np.arange(n) / SR
+    x = 0.7 * pulse(hz(m), t, 0.5, 8) + 0.6 * triangle(hz(m), t)
+    return x * adsr(n, 0.003, 0.06, 0.6, 0.03, hold=dur * 0.8)
+
+
+def pad_chord(ms: list[int], beats: float) -> np.ndarray:
+    dur = beats * RB
+    n = int((dur + 0.2) * SR)
+    t = np.arange(n) / SR
+    x = sum(pulse(hz(m), t, 0.5, 5) for m in ms) / len(ms)
+    return x * adsr(n, 0.04, 0.2, 0.55, 0.18, hold=dur * 0.95)
+
+
+def snare(seed: int) -> np.ndarray:
+    n = int(0.16 * SR)
+    t = np.arange(n) / SR
+    r = np.random.default_rng([11, seed])
+    noise = np.diff(r.standard_normal(n), prepend=0) * np.exp(-t * 28)
+    tone = np.sin(2 * np.pi * 190 * t) * np.exp(-t * 35)
+    return 0.6 * noise + 0.5 * tone
+
+
+RACE_CHORDS = {
+    "C": ("C2", ("C4", "E4", "G4")), "G": ("G1", ("B3", "D4", "G4")),
+    "Am": ("A1", ("A3", "C4", "E4")), "F": ("F1", ("A3", "C4", "F4")),
+    "Em": ("E2", ("G3", "B3", "E4")), "Dm": ("D2", ("A3", "D4", "F4")),
+    "Bb": ("Bb1", ("Bb3", "D4", "F4")),
+}
+# 8 compases por sección; un acorde por compás.
+RA = ["C", "G", "Am", "F", "C", "G", "F", "G"]
+RB_CH = ["Am", "F", "C", "G", "Am", "F", "Dm", "G"]
+RBRIDGE = ["F", "G", "Em", "Am", "F", "G", "Bb", "G"]
+
+# Melodías: (nota|None, tiempos). 4 tiempos por compás.
+R_A = [
+    [("E5", .5), ("G5", .5), ("C6", 1), ("B5", .5), ("G5", .5), ("E5", 1)],
+    [("D5", .5), ("G5", .5), ("B5", 1.5), ("A5", .5), ("G5", 1)],
+    [("A5", .5), ("C6", .5), ("E6", 1), ("D6", .5), ("C6", .5), ("A5", 1)],
+    [("F5", .5), ("A5", .5), ("C6", 2), (None, 1)],
+    [("E5", .5), ("G5", .5), ("C6", 1), ("D6", .5), ("E6", .5), ("D6", 1)],
+    [("B5", .5), ("G5", .5), ("D5", 1), ("G5", .5), ("B5", .5), ("D6", 1)],
+    [("C6", .5), ("A5", .5), ("F5", 1), ("A5", .5), ("C6", .5), ("F6", 1)],
+    [("D6", 1.5), ("B5", .5), ("G5", 2)],
+]
+R_A2 = R_A[:6] + [
+    [("C6", .5), ("A5", .5), ("F5", .5), ("A5", .5), ("C6", 1), ("A5", 1)],
+    [("B5", .5), ("D6", .5), ("G6", 2), (None, 1)],
+]
+R_B = [
+    [("E5", 1), ("A5", 1), ("C6", 1.5), ("B5", .5)],
+    [("A5", 1), ("F5", 1), ("C6", 2)],
+    [("G5", 1), ("E5", .5), ("G5", .5), ("C6", 1), ("E6", 1)],
+    [("D6", 1.5), ("C6", .5), ("B5", 2)],
+    [("E6", .5), ("D6", .5), ("C6", .5), ("A5", .5), ("C6", 1), ("E6", 1)],
+    [("F6", 1), ("E6", .5), ("C6", .5), ("A5", 2)],
+    [("A5", .5), ("D6", .5), ("F6", 1), ("E6", .5), ("D6", .5), ("A5", 1)],
+    [("B5", 1), ("D6", 1), ("G6", 1), (None, 1)],
+]
+# Puente: melodía larga y tranquila, sin bombo (respiro).
+R_BRIDGE = [
+    [("A5", 2), ("C6", 2)], [("B5", 2), ("D6", 2)], [("G5", 2), ("B5", 2)], [("C6", 3), (None, 1)],
+    [("A5", 2), ("F6", 2)], [("D6", 2), ("B5", 2)], [("D6", 2), ("F6", 2)], [("G6", 2), (None, 2)],
+]
+R_A3 = R_A[:7] + [[("D6", 1), ("B5", 1), ("G5", 1), (None, 1)]]
+
+# (acordes, melodía, batería: 0 = solo platillo, 1 = completa, 2 = sin bombo)
+RACE_SECTIONS = [
+    (RA, R_A, 1), (RA, R_A2, 1), (RB_CH, R_B, 1), (RBRIDGE, R_BRIDGE, 2),
+    (RA, R_A, 1), (RA, R_A2, 1), (RB_CH, R_B, 1), (RA, R_A3, 1),
+]
+
+
+def render_level_loop() -> np.ndarray:
+    bars = 8 * len(RACE_SECTIONS)
+    total = bars * 4 * RB
+    lead = np.zeros(int(round(total * SR)))
+    back = np.zeros_like(lead)
+    drums = np.zeros_like(lead)
+    k_hit = kick()
+    for si, (chords, melody, kit) in enumerate(RACE_SECTIONS):
+        for b in range(8):
+            bar = si * 8 + b
+            t0 = bar * 4 * RB
+            pos = 0.0
+            for name, beats in melody[b]:
+                if name:
+                    add(lead, race_lead(midi(name), beats), t0 + pos * RB, 0.26)
+                pos += beats
+            root, tones = RACE_CHORDS[chords[b]]
+            r = midi(root)
+            for k in range(8):  # bajo en octavos, alternando octava
+                add(back, race_bass(r + (12 if k % 2 else 0)), t0 + k * RB / 2, 0.30 if kit != 2 else 0.22)
+            # Acordes "empujados": en el tiempo 1 y a contratiempo del 2 (síncopa de carreras).
+            ms = [midi(x) for x in tones]
+            add(back, pad_chord(ms, 1.4), t0, 0.10)
+            add(back, pad_chord(ms, 2.4), t0 + 1.5 * RB, 0.10)
+            for k in range(8):
+                add(drums, hat(bar * 8 + k), t0 + k * RB / 2, 0.05 if k % 2 else 0.035)
+            if kit == 1:
+                for k in range(4):
+                    add(drums, k_hit, t0 + k * RB, 0.30)
+                for k in (1, 3):
+                    add(drums, snare(bar * 4 + k), t0 + k * RB, 0.20)
+                if b == 7:  # redoble al final de cada sección
+                    for k in range(4):
+                        add(drums, snare(bar * 16 + k), t0 + (3 + k / 4) * RB, 0.12)
+            elif kit == 2 and b >= 6:  # el puente regresa con redoble
+                for k in range(8):
+                    add(drums, snare(bar * 16 + k), t0 + (2 + k / 4) * RB, 0.06 + 0.012 * k)
+    d = int(round(0.75 * RB * SR))
+    lead = lead + 0.22 * np.roll(lead, d) + 0.07 * np.roll(lead, 2 * d)
+    mix = lead + back + drums
+    spec = np.fft.rfft(mix)
+    f = np.fft.rfftfreq(len(mix), 1 / SR)
+    # Pasa bajas suave (nada chillón) y un poco menos de graves extremos.
+    mix = np.fft.irfft(spec / np.sqrt(1 + (f / 5200) ** 4) / np.sqrt(1 + (35 / np.maximum(f, 1)) ** 4), len(mix))
     return mix
 
 
