@@ -543,3 +543,32 @@ En `test_level_data.gd`, si revisa claves: `level_08.tres` tiene `scene_path`, `
 | Tarjeta de hábito | `assets/ui/habit_cards/card_08.png` (ya está en `level_08.tres`) |
 
 **Nota de tamaño:** el camión mide 80 px de alto y el carril 64. En el carril 3 (y de 56 a 136) invade 8 px del carril 2 y 8 px de la banqueta. El auto en el carril 2 llega hasta y = 52, así que no se tocan. Se deja a 1:1, como piden las reglas de sprites.
+
+---
+
+## 11. Pendiente: avisos de voz que se pisan (descartado por ahora)
+
+**Problema.** En el nivel 8 varios avisos de voz se cortan unos a otros, porque los triggers están más cerca que lo que dura el aviso (voz + `message_time`, 1 s). `Feedback._show()` reemplaza la burbuja y `play_voice()` corta la voz anterior. Medido con el nivel de la rama de la cebra (`29be02c`), con el conductor cuidadoso a distintas velocidades; la holgura mínima llegaba a −4.7 s:
+
+| Par que se pisa | Cuánto faltaba |
+| --- | --- |
+| `CINTURON_LISTO` → `L08_INICIO` | 0.9 a 1.4 s de voz |
+| `L08_INICIO` → `L08_BICI` | 1.6 a 3.3 s |
+| `L08_BICI` → +10 de la bici 1 (Grande a 240 px/s) | 0.8 s |
+| +10 de la bici 1 → fin de `BikeLane1` | 0.9 a 1.6 s |
+| fin de `BikeLane1` → +10 de `Cyclist1b`, y este ↔ `L08_CAMION` (Grande) | hasta 3.7 s |
+| `L08_CAMION_PEQUE` → +10 de la bici 1 (Peque a 100 px/s) | 0.9 s |
+| `BIEN_CAMION` del clímax → +10 de `Cyclist2` (Grande a 240 px/s) | 0.6 s (se reemplaza el mensaje) |
+| +10 de `Cyclist2` ↔ fin de `BikeLane3` ↔ `META_LLEGASTE` | hasta 4 s |
+
+**Qué se intentó y por qué se descartó.** Se probó alargar la avenida (mover las piezas hacia adelante) con una prueba que detecta voces cortadas. Eliminaba los cortes entre 95 y 168 px/s en Peque y entre 100 y 240 px/s en Grande, pero el nivel pasaba de 10 976 a 21 216 px: de ~93 s a ~157 s en Peque (la ficha pide 80–95 s) y el decorado subía de 270 a 520 sprites (el límite de gama baja es 320). Era demasiado grande, así que no se aplicó.
+
+**Caminos para retomarlo, de menor a mayor cambio:**
+1. Acortar los avisos más largos (casi todos duran ~7 s; con ~4 s el mismo espacio alcanzaría con un mapa mucho más corto). Las voces nuevas se generan con Piper.
+2. Quitar o mover contenido que se pisa (por ejemplo `Cyclist1b`, solo Grande, o algún +10 de ciclovía).
+3. Que `Feedback` no corte una voz en curso: una cola, o dar prioridad para que un +10 no pise un consejo. Toca `feedback.gd` y cambia todos los niveles.
+4. Aceptar la duración larga del nivel con el espacio completo.
+
+Hay una prueba que se podría recuperar de ese intento: registrar con `Feedback.voice_played(clave, duración)` cada voz mientras el conductor cuidadoso recorre el nivel y fallar si una empieza mientras otra suena.
+
+Aparte, fuera del nivel 8: en todos los niveles la tarjeta de hábito corta `META_LLEGASTE` a los ~1.2 s con `Feedback.clear()`.
