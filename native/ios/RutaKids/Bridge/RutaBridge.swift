@@ -81,6 +81,7 @@ final class RutaBridge {
 
     private func send(_ command: String, _ json: String = "") {
         let packet = "\(command)|\(json)"
+        print("RutaBridge → \(packet)")
         app?.runOnGodotThread { [weak self] in
             _ = self?.host?.call(method: "receive_packet", Variant(packet))
         }
@@ -93,6 +94,9 @@ final class RutaBridge {
         let event = String(parts[0])
         let json = parts.count > 1 ? String(parts[1]) : "{}"
         let data = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] ?? [:]
+        // Igual que el log de Android: en la consola de Xcode se ve, por ejemplo, el commit
+        // del juego en engine_ready {"build":"…"} (si no coincide, el main.pck está viejo).
+        print("RutaBridge ← \(event) \(json)")
         switch event {
         case "engine_ready":
             engineReady = true

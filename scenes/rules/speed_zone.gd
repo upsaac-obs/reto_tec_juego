@@ -136,7 +136,11 @@ func _draw() -> void:
 	if Engine.is_editor_hint():
 		draw_rect(Rect2(0.0, -road_width / 2.0, zone_length, road_width), Palette.COLOR_GOLD, false, 2.0)
 	# Los letreros siempre se dibujan derechos, aunque el nodo esté girado.
-	draw_set_transform(sign_offset, -global_rotation, Vector2(sign_scale, sign_scale))
+	# Debajo de la calle crece hacia abajo (la punta queda donde estaba): no tapa el carril.
+	var base := sign_offset
+	if base.y > 0.0:
+		base.y += SIGN_SIZE.y * (sign_scale - 1.0)
+	draw_set_transform(base, -global_rotation, Vector2(sign_scale, sign_scale))
 	var x := -SIGN_SIZE.x / 2.0
 	if kind == Kind.SCHOOL:
 		_draw_frame(SCHOOL_FRAME, Vector2(x - SIGN_SIZE.x + 8.0, -SIGN_SIZE.y))

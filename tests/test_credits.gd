@@ -23,6 +23,18 @@ func run() -> void:
 	check(not texts.has("CREDITOS_DIRECTOR"), "los textos están traducidos (no se ve la clave)")
 	var done := [false]
 	credits.finished.connect(func() -> void: done[0] = true)
+	# Un toque (aunque pase el tiempo) no los cierra: no se pueden saltar.
+	await wait(1.5)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = Vector2(640, 360)
+	Input.parse_input_event(touch)
+	await frames(3)
+	touch = touch.duplicate()
+	touch.pressed = false
+	Input.parse_input_event(touch)
+	await frames(2)
+	check(not done[0] and is_instance_valid(credits), "un toque no salta los créditos")
 	credits.skip()
 	await frames(2)
 	check(done[0] and not is_instance_valid(credits), "saltar los créditos emite finished y los quita")

@@ -133,14 +133,14 @@ mouse_filter = 2
 
 [node name="Seatbelt" type="TouchScreenButton" parent="Root/LeftControls"]
 unique_name_in_owner = true
-position = Vector2(190, -260)
+position = Vector2(24, -260)
 scale = Vector2(1, 1)
 texture_normal = ExtResource("6_seatbelt")
 action = "car_seatbelt"
 
 [node name="ArrowLeft" type="TouchScreenButton" parent="Root/LeftControls"]
 unique_name_in_owner = true
-position = Vector2(160, -330)
+position = Vector2(328, -330)
 rotation = 1.5708
 scale = Vector2(1, 1)
 texture_normal = ExtResource("7_left")
@@ -148,7 +148,7 @@ action = "car_left"
 
 [node name="ArrowRight" type="TouchScreenButton" parent="Root/LeftControls"]
 unique_name_in_owner = true
-position = Vector2(160, -168)
+position = Vector2(328, -168)
 rotation = 1.5708
 scale = Vector2(1, 1)
 texture_normal = ExtResource("8_right")

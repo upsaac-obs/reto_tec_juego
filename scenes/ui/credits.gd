@@ -4,7 +4,8 @@ extends CanvasLayer
 ## Créditos tipo película al terminar el último nivel (LevelData.show_credits; los abre
 ## HabitCard al tocar Continuar). El texto sube despacio sobre la ilustración de
 ## "Hábito de campeón"; al final aparece el copiloto con "¡Gracias por manejar con cuidado!".
-## Un toque los salta (después de skip_delay). Emite finished y se borra.
+## No se pueden saltar: los toques no hacen nada hasta que terminan solos.
+## Emite finished y se borra (skip() existe solo para las pruebas).
 ## Todos los textos salen de i18n/textos.csv (claves CREDITOS_*, sin voz).
 
 signal finished
@@ -37,8 +38,6 @@ const LINES: Array = [
 
 ## Píxeles por segundo que sube el texto.
 @export var scroll_speed: float = 55.0
-## Segundos antes de que un toque los pueda saltar (evita saltarlos sin querer).
-@export var skip_delay: float = 1.0
 ## Segundos que se queda el agradecimiento final antes de cerrar solo.
 @export var end_hold: float = 3.5
 @export var font_sizes: Dictionary = {"title": 76, "lead": 46, "head": 26, "name": 36, "small": 22, "gap": 40}
@@ -55,8 +54,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Se tragan los toques: no llegan al nivel de abajo ni cierran los créditos.
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.gui_input.connect(_on_input)
 	add_child(root)
 
 	var background := TextureRect.new()
@@ -155,13 +154,7 @@ func _show_ending() -> void:
 	tween.tween_callback(_finish)
 
 
-func _on_input(event: InputEvent) -> void:
-	var tapped: bool = (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed)
-	if tapped and _elapsed >= skip_delay:
-		_finish()
-
-
-## Cierra los créditos (al terminar o con un toque). Solo una vez.
+## Cierra los créditos antes de tiempo (solo lo usan las pruebas).
 func skip() -> void:
 	_finish()
 

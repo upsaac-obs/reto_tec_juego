@@ -24,7 +24,8 @@ func run() -> void:
 	var music := load(AudioManager.MUSIC_LEVEL) as AudioStreamOggVorbis
 	check(music != null and music.loop, "la música del nivel se importa en bucle")
 	var length := music.get_length() if music else 0.0
-	check(length >= 60.0 and length <= 90.0, "la música dura entre 60 y 90 s (%.1f)" % length)
+	# Bucle largo (unos 2 min) para que no se sienta repetitivo, pero no tanto que pese.
+	check(length >= 60.0 and length <= 150.0, "la música dura entre 60 y 150 s (%.1f)" % length)
 
 	AudioManager.play_sfx(&"horn")
 	AudioManager.start_loop(&"engine")

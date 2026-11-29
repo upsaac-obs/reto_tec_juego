@@ -2,12 +2,14 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 """Genera la música de RutaKids y la convierte a .ogg con ffmpeg.
 
-- assets/audio/musica/nivel.ogg: bucle de juego de carreras, alegre y con ritmo,
+- assets/audio/musica/nivel.ogg: rock de juego de carreras, alegre y con ritmo,
   en Do mayor a 132 BPM y 64 compases (unos 116 s, para que no se sienta
-  repetitivo): batería constante, bajo en octavos, acordes y una melodía que
-  cambia por secciones (A, A', B, puente sin bombo, A final). Las colas de las
-  notas y el eco se "envuelven" al inicio: el final empata con el principio.
-  La versión anterior (100 BPM, más lenta) sigue en render_level_loop_calmo().
+  repetitivo). Guitarras y bajo de cuerda pulsada (Karplus-Strong): guitarra
+  rítmica con acordes de quinta y un poco de distorsión, guitarra que lleva la
+  melodía y bajo con dedo; batería de rock. Secciones A, A', B, puente sin
+  bombo y A final. Las colas se "envuelven" al inicio: el bucle no tiene costura.
+  Versiones anteriores en el código: render_level_loop_8bits() y
+  render_level_loop_calmo().
 - assets/audio/musica/menu_jingle.ogg: jingle corto (unos 4 s, sin bucle).
 
 Solo usa numpy y ffmpeg (sin internet). Determinista: misma partitura, mismo audio.
@@ -303,7 +305,7 @@ RACE_SECTIONS = [
 ]
 
 
-def render_level_loop() -> np.ndarray:
+def render_level_loop_8bits() -> np.ndarray:
     bars = 8 * len(RACE_SECTIONS)
     total = bars * 4 * RB
     lead = np.zeros(int(round(total * SR)))
@@ -347,6 +349,150 @@ def render_level_loop() -> np.ndarray:
     f = np.fft.rfftfreq(len(mix), 1 / SR)
     # Pasa bajas suave (nada chillón) y un poco menos de graves extremos.
     mix = np.fft.irfft(spec / np.sqrt(1 + (f / 5200) ** 4) / np.sqrt(1 + (35 / np.maximum(f, 1)) ** 4), len(mix))
+    return mix
+
+
+# --- Guitarras y bajo (Karplus-Strong) -------------------------------------------
+
+_KS_CACHE: dict = {}
+
+
+def ks_string(f: float, dur: float, decay: float = 0.996, bright: float = 0.5, seed: int = 0) -> np.ndarray:
+    """Cuerda pulsada: ruido en una línea de retardo que se va filtrando.
+    decay: cuánto dura (cerca de 1 = más sustain). bright: 0 opaco, 1 brillante."""
+    key = (round(f, 3), round(dur, 3), decay, bright, seed)
+    if key in _KS_CACHE:
+        return _KS_CACHE[key]
+    n = int(dur * SR)
+    period = SR / f
+    N = max(2, int(period))
+    frac = period - N  # afinación fina con interpolación
+    r = np.random.default_rng([3, seed, int(f)])
+    burst = r.uniform(-1, 1, N)
+    # Ataque más suave u opaco según bright (pasa bajas al ruido inicial).
+    for _ in range(int((1 - bright) * 4)):
+        burst = 0.5 * (burst + np.roll(burst, 1))
+    y = np.zeros(n + N + 2)
+    y[:N] = burst
+    a = decay
+    # Por bloques de N muestras (vectorizado): y[i] = a * mezcla(y[i-N], y[i-N-1]).
+    i = N
+    w0, w1 = 0.5, 0.5
+    while i < n + N:
+        j = min(i + N, n + N)
+        prev = y[i - N:j - N]
+        prev1 = y[i - N - 1:j - N - 1] if i - N - 1 >= 0 else np.concatenate(([0.0], y[i - N:j - N - 1]))
+        y[i:j] = a * (w0 * prev + w1 * prev1)
+        i = j
+    out = y[N:N + n]
+    out = out - np.mean(out)
+    _KS_CACHE[key] = out
+    return out
+
+
+def drive(x: np.ndarray, amount: float) -> np.ndarray:
+    """Distorsión suave tipo amplificador (tanh)."""
+    return np.tanh(x * amount) / np.tanh(amount)
+
+
+def guitar_power(root_m: int, dur: float, muted: bool, seed: int) -> np.ndarray:
+    """Acorde de quinta (raíz, quinta, octava) con un poco de distorsión.
+    muted: palm mute (corto y apagado) para el ritmo de octavos."""
+    decay = 0.985 if muted else 0.9965
+    x = sum(ks_string(hz(m), dur + 0.15, decay, 0.55, seed + k) for k, m in enumerate((root_m, root_m + 7, root_m + 12)))
+    n = len(x)
+    t = np.arange(n) / SR
+    env = np.clip(1 - (t - dur) / 0.08, 0, 1)
+    if muted:
+        env *= np.exp(-t * 6)
+    return drive(x * 0.5, 2.2) * env
+
+
+def guitar_lead(m: int, beats: float, seed: int) -> np.ndarray:
+    dur = beats * RB
+    x = ks_string(hz(m), dur + 0.2, 0.9975, 0.75, seed)
+    n = len(x)
+    t = np.arange(n) / SR
+    env = np.clip(1 - (t - dur) / 0.1, 0, 1)
+    return drive(x * 0.9, 1.6) * env
+
+
+def finger_bass(m: int, dur: float, seed: int) -> np.ndarray:
+    x = ks_string(hz(m), dur + 0.06, 0.994, 0.2, seed)
+    n = len(x)
+    t = np.arange(n) / SR
+    env = np.clip(1 - (t - dur) / 0.05, 0, 1)
+    return x * env
+
+
+def crash(seed: int) -> np.ndarray:
+    n = int(1.4 * SR)
+    t = np.arange(n) / SR
+    r = np.random.default_rng([13, seed])
+    x = np.diff(r.standard_normal(n), prepend=0)
+    x = np.diff(x, prepend=0)
+    return x * np.exp(-t * 3.2) * 0.5
+
+
+def render_level_loop() -> np.ndarray:
+    bars = 8 * len(RACE_SECTIONS)
+    total = bars * 4 * RB
+    lead = np.zeros(int(round(total * SR)))
+    rhythm = np.zeros_like(lead)
+    bass = np.zeros_like(lead)
+    drums = np.zeros_like(lead)
+    k_hit = kick()
+    for si, (chords, melody, kit) in enumerate(RACE_SECTIONS):
+        for b in range(8):
+            bar = si * 8 + b
+            t0 = bar * 4 * RB
+            # Melodía en la guitarra principal (una octava abajo: más cálida).
+            pos = 0.0
+            for name, beats in melody[b]:
+                if name:
+                    add(lead, guitar_lead(midi(name) - 12, beats, bar * 16 + int(pos * 2)), t0 + pos * RB, 0.34)
+                pos += beats
+            root, _tones = RACE_CHORDS[chords[b]]
+            r = midi(root)
+            # Guitarra rítmica: en el puente, acordes largos; en el resto, octavos
+            # con palm mute y un acorde abierto que "empuja" al inicio del compás.
+            pr = r + 24 if r + 24 <= midi("A3") else r + 12
+            if kit == 2:
+                add(rhythm, guitar_power(pr, 2 * RB, False, bar), t0, 0.22)
+                add(rhythm, guitar_power(pr, 2 * RB, False, bar + 500), t0 + 2 * RB, 0.18)
+            else:
+                add(rhythm, guitar_power(pr, 1.4 * RB, False, bar), t0, 0.24)
+                for k in range(3, 8):
+                    add(rhythm, guitar_power(pr, RB / 2, True, bar * 8 + k), t0 + k * RB / 2, 0.20)
+            # Bajo con dedo: raíz y octava, siguiendo al bombo.
+            for k in range(8):
+                m = r + 12 if k in (3, 7) else r
+                add(bass, finger_bass(m, RB / 2, bar * 8 + k), t0 + k * RB / 2, 0.55 if kit != 2 else 0.4)
+            # Batería de rock.
+            for k in range(8):
+                add(drums, hat(bar * 8 + k), t0 + k * RB / 2, 0.06 if k % 2 == 0 else 0.04)
+            if b == 0 and kit != 2:
+                add(drums, crash(bar), t0, 0.10)
+            if kit == 1:
+                for k in (0, 2):
+                    add(drums, k_hit, t0 + k * RB, 0.42)
+                add(drums, k_hit, t0 + 2.5 * RB, 0.30)
+                for k in (1, 3):
+                    add(drums, snare(bar * 4 + k), t0 + k * RB, 0.30)
+                if b == 7:
+                    for k in range(4):
+                        add(drums, snare(bar * 16 + k), t0 + (3 + k / 4) * RB, 0.16)
+            elif kit == 2 and b >= 6:
+                for k in range(8):
+                    add(drums, snare(bar * 16 + k), t0 + (2 + k / 4) * RB, 0.08 + 0.015 * k)
+    # Un poco de eco en la guitarra principal.
+    d = int(round(0.75 * RB * SR))
+    lead = lead + 0.18 * np.roll(lead, d)
+    mix = lead + rhythm + bass + drums
+    spec = np.fft.rfft(mix)
+    f = np.fft.rfftfreq(len(mix), 1 / SR)
+    # "Bocina" de amplificador: corta lo chillón arriba de 5 kHz y el retumbe extremo.
+    mix = np.fft.irfft(spec / np.sqrt(1 + (f / 5000) ** 6) / np.sqrt(1 + (40 / np.maximum(f, 1)) ** 4), len(mix))
     return mix
 
 
