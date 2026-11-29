@@ -239,7 +239,8 @@ func _cover() -> void:
 	_state = State.COVERING
 	_holder.rotation_degrees = 0.0
 	_holder.modulate = Color.WHITE
-	Feedback.show_info(COVER_MESSAGE)
+	# Tiene que sonar mientras el celular tapa la calle: no espera turno.
+	Feedback.show_info(COVER_MESSAGE, true)
 	_grow_to(cover_center, cover_scale)
 	await get_tree().create_timer(grow_time + cover_duration(), false).timeout
 	if round_id != _round or _state != State.COVERING:

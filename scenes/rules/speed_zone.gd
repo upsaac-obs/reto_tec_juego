@@ -46,6 +46,11 @@ const MESSAGES := {
 		_refresh()
 @export var points: int = 10
 ## Dónde va la base del poste, del lado derecho del auto (+y).
+## Tamaño del letrero en pantalla (1 = el del dibujo). Más grande se lee mejor en un celular.
+@export var sign_scale: float = 1.4:
+	set(value):
+		sign_scale = value
+		queue_redraw()
 @export var sign_offset: Vector2 = Vector2(0.0, 196.0):
 	set(value):
 		sign_offset = value
@@ -131,7 +136,7 @@ func _draw() -> void:
 	if Engine.is_editor_hint():
 		draw_rect(Rect2(0.0, -road_width / 2.0, zone_length, road_width), Palette.COLOR_GOLD, false, 2.0)
 	# Los letreros siempre se dibujan derechos, aunque el nodo esté girado.
-	draw_set_transform(sign_offset, -global_rotation)
+	draw_set_transform(sign_offset, -global_rotation, Vector2(sign_scale, sign_scale))
 	var x := -SIGN_SIZE.x / 2.0
 	if kind == Kind.SCHOOL:
 		_draw_frame(SCHOOL_FRAME, Vector2(x - SIGN_SIZE.x + 8.0, -SIGN_SIZE.y))

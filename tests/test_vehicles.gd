@@ -33,7 +33,10 @@ func run() -> void:
 	check(car.speed == 0.0 and keys.has("PONTE_CASCO"), "moto: sin casco no arranca y el copiloto pide el casco")
 	await tap(&"car_seatbelt")
 	await wait(0.2)
-	check(car.seatbelt_on and keys.has("CASCO_LISTO"), "moto: tocar el casco deja arrancar")
+	check(car.seatbelt_on, "moto: tocar el casco deja arrancar")
+	# "Casco listo" espera a que termine "Ponte el casco" (no lo corta).
+	await wait(Feedback.message_duration("PONTE_CASCO"))
+	check(keys.has("CASCO_LISTO"), "moto: al terminar de pedir el casco, el copiloto dice que ya está puesto")
 	await close_scene(level)
 
 	GameState.vehicle = previous

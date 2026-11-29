@@ -74,6 +74,8 @@ enum PedLight { OFF, RED, GREEN }
 ## Con 2 y cuatro personas: dos hileras de dos, para que la fila quepa en la banqueta.
 @export_range(1, 4) var chain_columns: int = 1
 @export var stop_speed: float = 10.0
+## Tamaño de las luces de peatones en pantalla (1 = el del dibujo).
+@export var sign_scale: float = 1.4
 @export var points: int = 10
 @export var stripe_height: float = 14.0
 @export var stripe_gap: float = 10.0
@@ -304,7 +306,7 @@ func _draw() -> void:
 	# Las luces de peatones siempre se dibujan derechas, aunque el nodo esté girado.
 	var frame_index := int(_ped_light_state())
 	var region := Rect2(PED_LIGHT_FRAME.x * frame_index, 0.0, PED_LIGHT_FRAME.x, PED_LIGHT_FRAME.y)
-	var light_size := PED_LIGHT_FRAME
+	var light_size := PED_LIGHT_FRAME * sign_scale
 	for side: float in [-1.0, 1.0]:
 		# Una a cada lado de la calle, siempre fuera del asfalto.
 		var top := -(road_width / 2.0 + 20.0) - light_size.y if side < 0.0 else road_width / 2.0 + 20.0

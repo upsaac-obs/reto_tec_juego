@@ -52,6 +52,11 @@ const LAMP_RADIUS := 9.0
 @export var give_points: bool = true
 @export var line_width: float = 8.0
 ## Dónde va la base del poste, del lado derecho del auto (+y).
+## Tamaño del letrero en pantalla (1 = el del dibujo). Más grande se lee mejor en un celular.
+@export var sign_scale: float = 1.4:
+	set(value):
+		sign_scale = value
+		queue_redraw()
 @export var light_offset: Vector2 = Vector2(-28.0, 196.0):
 	set(value):
 		light_offset = value
@@ -190,7 +195,7 @@ func _draw() -> void:
 	if Engine.is_editor_hint():
 		draw_rect(Rect2(-zone_length, -road_width / 2.0, zone_length, road_width), Palette.COLOR_GOLD, false, 2.0)
 	# El semáforo siempre se dibuja derecho, aunque el nodo esté girado.
-	draw_set_transform(light_offset, -global_rotation)
+	draw_set_transform(light_offset, -global_rotation, Vector2(sign_scale, sign_scale))
 	var top_left := Vector2(-SPRITE.get_width() / 2.0, -SPRITE.get_height())
 	draw_texture(SPRITE, top_left)
 	var lamp: Vector2 = top_left + LAMP_CENTERS[light]

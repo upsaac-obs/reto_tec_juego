@@ -19,6 +19,11 @@ extends RulePiece
 @export var points: int = 10
 @export var line_width: float = 8.0
 ## Dónde va el letrero, del lado derecho del auto (+y).
+## Tamaño del letrero en pantalla (1 = el del dibujo). Más grande se lee mejor en un celular.
+@export var sign_scale: float = 1.4:
+	set(value):
+		sign_scale = value
+		queue_redraw()
 @export var sign_offset: Vector2 = Vector2(-28.0, 116.0):
 	set(value):
 		sign_offset = value
@@ -102,7 +107,9 @@ func _draw() -> void:
 
 ## Letrero de ALTO: poste, sombra y octágono rojo con borde blanco.
 func _draw_sign() -> void:
-	var center := sign_offset
+	# Se dibuja alrededor de (0, 0) y se lleva a sign_offset con su escala.
+	draw_set_transform(sign_offset, 0.0, Vector2(sign_scale, sign_scale))
+	var center := Vector2.ZERO
 	draw_rect(Rect2(center.x - 3.0, center.y, 6.0, sign_radius + 10.0), Palette.COLOR_OUTLINE)
 	draw_rect(Rect2(center.x - 2.0, center.y, 4.0, sign_radius + 9.0), Palette.COLOR_ASPHALT)
 	draw_colored_polygon(_octagon(center + Vector2(3.0, 4.0), sign_radius + 2.0), Palette.COLOR_SHADOW)
@@ -114,6 +121,7 @@ func _draw_sign() -> void:
 	var ascent := font.get_ascent(sign_font_size)
 	draw_string(font, center + Vector2(-sign_radius, ascent / 2.0 - 1.0), text,
 		HORIZONTAL_ALIGNMENT_CENTER, sign_radius * 2.0, sign_font_size, Palette.COLOR_WHITE)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _octagon(center: Vector2, radius: float) -> PackedVector2Array:
