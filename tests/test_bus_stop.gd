@@ -65,8 +65,66 @@ func until(cond: Callable, limit: float) -> bool:
 	return cond.call()
 
 
+## Rect global de un rect local de la pieza (las paradas del nivel 8 no están giradas).
+func global_rect(piece: Node2D, local: Rect2) -> Rect2:
+	return Rect2(piece.to_global(local.position), local.size)
+
+
+func sprite_rect(sprite: Sprite2D) -> Rect2:
+	return sprite.get_global_transform() * sprite.get_rect()
+
+
+## 11. La cebra de una parada recién cargada (camión en IDLE): solo dibujo.
+func check_zebra(stop: BusStop, lanes: int, calm_radius: float) -> void:
+	var label := String(stop.name)
+	var zebra := stop.zebra_rect()
+	check(stop.has_zebra() and stop.state == BusStop.State.IDLE and stop.visible,
+		"%s: la cebra se pinta desde que carga el nivel, antes de que llegue el camión" % label)
+	check(is_equal_approx(zebra.position.y, -stop.road_width / 2.0) and is_equal_approx(zebra.end.y, stop.road_width / 2.0)
+		and stop.road_width >= lanes * 64.0,
+		"%s: la cebra va de banqueta a banqueta (y %.0f … %.0f, %d carriles)" % [label, zebra.position.y, zebra.end.y, lanes])
+	var stripes := stop.zebra_stripes()
+	var lanes_ok := true
+	for lane in lanes:
+		var top := -lanes * 32.0 + lane * 64.0
+		var inside := 0
+		for stripe in stripes:
+			if stripe.position.y >= top and stripe.end.y <= top + 64.0:
+				inside += 1
+		lanes_ok = lanes_ok and inside >= 2
+	check(lanes_ok and is_equal_approx(stripes[0].size.y, Crosswalk.STRIPE_HEIGHT),
+		"%s: cada carril tiene franjas de la cebra (%d franjas de %.0f px)" % [label, stripes.size(), stripes[0].size.y])
+	# El camión detenido queda en x = 0: su frente, en bus_half_length.
+	var front_x := stop.to_global(Vector2(stop.bus_half_length, 0.0)).x
+	var global_zebra := global_rect(stop, zebra)
+	check(global_zebra.position.x > front_x and global_zebra.position.x - front_x <= 32.0,
+		"%s: la cebra queda justo delante del frente del camión detenido (%.0f px)" % [label, global_zebra.position.x - front_x])
+	var bus_sprite := stop.get_node("Bus/Sprite") as Sprite2D
+	var parked := Rect2(stop.to_global(Vector2(0.0, stop.lane_y)) - bus_sprite.get_rect().size / 2.0, bus_sprite.get_rect().size)
+	var covered := global_zebra.grow_individual(Crosswalk.ASPHALT_MARGIN, 0.0, Crosswalk.ASPHALT_MARGIN, 0.0)
+	check(not covered.intersects(parked) and not covered.intersects(sprite_rect(stop.get_node("Shelter") as Sprite2D))
+		and not covered.intersects(sprite_rect(stop.get_node("Sign") as Sprite2D)),
+		"%s: la cebra no se cruza con el camión detenido, el techito ni el letrero" % label)
+	check((stop.get_node("Bus") as Node2D).z_index > 0,
+		"%s: el camión se dibuja encima de la cebra" % label)
+	check(zebra.end.x + Crosswalk.ASPHALT_MARGIN < calm_radius,
+		"%s: la cebra queda dentro de calm_radius (%.0f < %.0f): el decorado no toca sus orillas" % [label, zebra.end.x + Crosswalk.ASPHALT_MARGIN, calm_radius])
+	check(not ((stop as Node) is Crosswalk), "%s: la cebra no es una pieza Crosswalk" % label)
+
+
 func run() -> void:
 	GameState.mode = GameState.MODE_GRANDE
+
+	# 11. Cebra en cada parada, visible desde que carga el nivel
+	await open_level()
+	var lanes := (level.get_node("Route") as DrivingRoute).default_lane_count
+	var calm := (level.get_node("CityDresser") as CityDresser).theme.calm_radius
+	for stop_name in ["BusStop1", "BusStop2"]:
+		check_zebra(level.get_node("Rules/" + stop_name) as BusStop, lanes, calm)
+	bus.zebra_enabled = false
+	check(not bus.has_zebra() and bus.zebra_rect() == Rect2() and bus.zebra_stripes().is_empty(),
+		"zebra_enabled = false quita la cebra")
+	await close_level()
 
 	# 1, 2 y 8. Ciclo de estados; esperar detrás en el carril 2 da +10
 	await open_level()
@@ -89,6 +147,8 @@ func run() -> void:
 			seen.append(bus.state)
 			if bus.state == BusStop.State.STOPPED:
 				stop_x = (bus.get_node("Bus") as Node2D).position.x
+				check(bus.to_global(Vector2(bus.zebra_near_x(), 0.0)).x > bus.bus_front_global_x(),
+					"con el camión detenido, la cebra sigue delante de su frente")
 			if bus.state == BusStop.State.DEPARTING:
 				departed_at = t
 				passengers_ok = bus.passengers_done()
@@ -139,6 +199,7 @@ func run() -> void:
 	await until(func() -> bool: return bus.state == BusStop.State.GONE, 20.0)
 	check(not bus.was_rewarded() and rm.points == 0 and distance_faults() == 1, "una sola falta y sin +10 aunque pase todo el camión (puntos %d, %s)" % [rm.points, str(rm.infractions)])
 	check(rm.get_stars() < 3, "sin esperar detrás del camión no se sacan 3 estrellas")
+	check(not rm.infractions.has(&"crosswalk"), "cruzar la cebra de la parada no da falta crosswalk")
 	await close_level()
 
 	# 6. Rebasar mientras el camión va llegando no es falta

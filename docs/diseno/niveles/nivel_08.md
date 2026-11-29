@@ -55,6 +55,7 @@ La ruta (`Route`) es una recta en y = 0 con `default_lane_count = 4`. `DrivingRo
 - **Separación con la ciclovía:** el carril 1 está pegado (64 px entre centros); los carriles 2 y 3 están separados (128 y 192 px).
 - **Largo:** 172 tiles = 11 008 px. La curva va de (64, 0) a (10 976, 0), así que `get_length()` ≈ 10 912. Las losas de meta van en la última columna (x = 171), filas −2 … 1.
 - **Piezas de ancho completo:** todas las piezas que tienen `road_width` usan **256**. Los letreros que van del lado derecho bajan 64 px: `light_offset = (−28, 260)`.
+- **Cebra en cada parada:** cada `BusStop` pinta una cebra de banqueta a banqueta (y −128 … 128, la ciclovía y los 3 carriles) justo delante de donde se detiene el camión: de 94 a 158 px después del origen de la parada (x 5294 … 5358 en `BusStop1` y 9294 … 9358 en `BusStop2`). Se ve desde que carga el nivel, antes de que llegue el camión, para que la parada explique sola por qué hay que esperar: por enfrente del camión alguien podría cruzar. Es solo dibujo, se ve igual que la de `Crosswalk` y no es una regla (ver 3.1 y 3.2). Queda dentro de `calm_radius` (192 px) de la pieza, así que el `CityDresser` no pone árboles ni objetos de banqueta en sus orillas, y la gente de la banqueta (`SidewalkWalkers`) ya se da la vuelta antes de la parada.
 
 ### 2.2 Segmentos en orden
 
@@ -134,6 +135,7 @@ Las tres ciclovías se tocan (128 → 3072 → 6400 → 10 624), así que la fra
 | `Shelter` | `Sprite2D`, `bus_stop.png` (97 × 80), en `shelter_offset` | El techito de la parada, en la banqueta |
 | `Sign` | `Sprite2D`, `bus_stop_sign.png` (28 × 52), en `sign_offset` | El letrero de la parada |
 | Pasajeros | `pedestrian.tscn`, creados en `_ready` | Uno por cada `SpriteFrames` de `passengers_off` y `passengers_on` |
+| Cebra | Se dibuja en `_draw()` de la pieza (no es un nodo) | Asfalto y franjas blancas en `zebra_rect()`: de x = `bus_half_length + zebra_gap` (94) a 94 + `zebra_width` (158), de banqueta a banqueta (`road_width`). Se dibuja siempre, también fuera del editor y aunque el camión no esté. Usa `Crosswalk.draw_zebra()`, la misma función que dibuja la cebra de `Crosswalk`, con las mismas medidas (`Crosswalk.ZEBRA_WIDTH`, `STRIPE_HEIGHT`, `STRIPE_GAP`). Como va en el lienzo de la pieza, queda debajo de sus hijos (camión y pasajeros, `z_index = 1`) y del auto y las motos (`Route` y `Traffic` van después de `Rules`). El techito (y ≥ 128) y el letrero (x −104 … −76) no la tocan, y los pasajeros solo caminan entre la puerta (x ≈ 30) y la banqueta. **No es una pieza `Crosswalk`:** no tiene `Area2D` ni da faltas `crosswalk`; la falta del camión sigue siendo la de 3.5 |
 
 ### 3.2 Valores exportados
 
@@ -183,7 +185,19 @@ Las tres ciclovías se tocan (128 → 3072 → 6400 → 10 624), así que la fra
 @export var stop_speed: float = 10.0
 @export var fade_time: float = 0.3
 @export var points: int = 10
+@export_group("Cebra")
+## Cebra delante del camión detenido (solo dibujo, se ve siempre).
+@export var zebra_enabled: bool = true
+## Ancho de la cebra en x (el mismo que el de Crosswalk).
+@export var zebra_width: float = Crosswalk.ZEBRA_WIDTH        # 64
+## Espacio (px) entre el frente del camión detenido y el borde cercano de la cebra.
+@export var zebra_gap: float = 24.0
+@export var zebra_stripe_height: float = Crosswalk.STRIPE_HEIGHT  # 14
+@export var zebra_stripe_gap: float = Crosswalk.STRIPE_GAP        # 10
 ```
+
+- `zebra_gap = 24`: el sprite del camión mide 139 px (69.5 a cada lado del centro), así que entre la cabina y la primera franja quedan unos 24 px de asfalto: la cebra se lee como algo aparte, no como parte del camión, y sigue estando «justo delante». Con 24 la orilla lejana (158 + 4 de asfalto) queda bien dentro de `calm_radius`.
+- `zebra_enabled = false` quita la cebra (por ejemplo, para otra parada que no la necesite).
 
 ### 3.3 Estados del camión
 
@@ -251,6 +265,11 @@ func must_wait() -> bool          # state in [ARRIVING, STOPPED]
 ## Dónde termina el camión (x global de su parte de atrás).
 func bus_rear_global_x() -> float
 func passengers_done() -> bool
+## Cebra (solo dibujo): si se pinta, su rect local, la x local de su borde cercano y sus franjas.
+func has_zebra() -> bool          # zebra_enabled y zebra_width > 0
+func zebra_rect() -> Rect2        # vacío si no hay cebra
+func zebra_near_x() -> float      # bus_half_length + zebra_gap
+func zebra_stripes() -> Array[Rect2]
 ```
 
 ### 3.7 `checkpoint_restored` (`_on_car_restarted`)
@@ -490,6 +509,7 @@ Usa `level_08.tscn` y `BusStop1` (origen en 5200; disparo en el progreso 3736; e
 8. **Pasajeros:** al entrar a `DEPARTING`, `passengers_done()` es verdadero y todos los pasajeros están ocultos (`visible == false` o `modulate.a == 0`).
 9. **El hitbox del camión está en el grupo `traffic`.** Un `NpcCar` en el carril 3 detrás del camión detenido se queda con `is_stopped()`.
 10. **Reinicio:** `rm.checkpoint_restored.emit(0.0)` → `state == IDLE`, el camión está oculto y los pasajeros vuelven a su lugar.
+11. **Cebra (solo dibujo).** En `BusStop1` y `BusStop2`, al cargar el nivel (camión en `IDLE`): `has_zebra()`, `zebra_rect()` va de banqueta a banqueta (`road_width`, todos los carriles de la ruta) y cada carril (ciclovía y 3 carriles) tiene al menos 2 franjas; su borde cercano queda delante del frente del camión detenido y no se cruza con el sprite del camión, el techito ni el letrero; queda dentro de `calm_radius` del tema; la pieza no es `Crosswalk`. Con el camión detenido, la orilla de la cebra sigue delante de `bus_front_global_x()`. Con `zebra_enabled = false`: sin cebra, `zebra_rect()` vacío y sin franjas. Pasar por la parada nunca da faltas `crosswalk`.
 
 ### 9.3 `tests/test_levels.gd` (la parte de base técnica que toma la lista de `LevelData`)
 

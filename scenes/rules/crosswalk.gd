@@ -11,7 +11,14 @@ extends RulePiece
 
 enum State { WAITING, CROSSING, LEAVING, GONE }
 
-@export var crosswalk_width: float = 64.0:
+## Medidas de la cebra (px). También las usa la cebra de BusStop, para que se vean iguales.
+const ZEBRA_WIDTH := 64.0
+const STRIPE_HEIGHT := 14.0
+const STRIPE_GAP := 10.0
+## Asfalto de más a cada lado de la cebra, para tapar las rayas de carril de debajo.
+const ASPHALT_MARGIN := 4.0
+
+@export var crosswalk_width: float = ZEBRA_WIDTH:
 	set(value):
 		crosswalk_width = value
 		_refresh()
@@ -33,8 +40,8 @@ enum State { WAITING, CROSSING, LEAVING, GONE }
 @export var points: int = 10
 ## Segundos entre que el auto se acerca y el peatón empieza a cruzar.
 @export var start_delay: float = 0.3
-@export var stripe_height: float = 14.0
-@export var stripe_gap: float = 10.0
+@export var stripe_height: float = STRIPE_HEIGHT
+@export var stripe_gap: float = STRIPE_GAP
 
 @onready var _zone: Area2D = $Zone
 @onready var _approach: Area2D = $Approach
@@ -148,12 +155,26 @@ func _refresh() -> void:
 
 ## Cebra: barras paralelas al tráfico, de banqueta a banqueta.
 func _draw() -> void:
-	# Tapa las rayas de carril bajo la cebra
-	draw_rect(Rect2(-crosswalk_width / 2.0 - 4.0, -road_width / 2.0, crosswalk_width + 8.0, road_width), Palette.COLOR_ASPHALT)
-	var y := -road_width / 2.0 + stripe_gap / 2.0
-	while y + stripe_height <= road_width / 2.0:
-		draw_rect(Rect2(-crosswalk_width / 2.0, y, crosswalk_width, stripe_height), Palette.COLOR_WHITE)
-		y += stripe_height + stripe_gap
+	var area := Rect2(-crosswalk_width / 2.0, -road_width / 2.0, crosswalk_width, road_width)
+	draw_zebra(self, area, stripe_height, stripe_gap)
 	if Engine.is_editor_hint():
 		draw_rect(Rect2(-crosswalk_width / 2.0 - approach_length, -road_width / 2.0, approach_length, road_width),
 			Palette.COLOR_GOLD, false, 2.0)
+
+
+## Franjas blancas de una cebra que ocupa `area` (x = ancho de la cebra, y = de
+## banqueta a banqueta), en coordenadas locales de quien la dibuja.
+static func zebra_stripes(area: Rect2, stripe: float, gap: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var y := area.position.y + gap / 2.0
+	while y + stripe <= area.end.y:
+		out.append(Rect2(area.position.x, y, area.size.x, stripe))
+		y += stripe + gap
+	return out
+
+
+## Dibuja la cebra en `canvas` (dentro de su _draw): asfalto debajo y franjas blancas.
+static func draw_zebra(canvas: CanvasItem, area: Rect2, stripe: float, gap: float) -> void:
+	canvas.draw_rect(area.grow_individual(ASPHALT_MARGIN, 0.0, ASPHALT_MARGIN, 0.0), Palette.COLOR_ASPHALT)
+	for rect in zebra_stripes(area, stripe, gap):
+		canvas.draw_rect(rect, Palette.COLOR_WHITE)

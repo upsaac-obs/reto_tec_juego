@@ -16,6 +16,9 @@ extends RulePiece
 ##   hasta que el camión arrancó.
 ## - Si el auto va en el carril del camión, frena solo antes de tocarlo (no es
 ##   falta ni da puntos).
+## - Una cebra pintada justo delante del camión detenido, de banqueta a banqueta,
+##   avisa desde que carga el nivel que por ahí puede cruzar gente. Solo es dibujo:
+##   no es una pieza Crosswalk ni da faltas por sí misma.
 
 enum State { IDLE, ARRIVING, STOPPED, DEPARTING, GONE }
 
@@ -47,7 +50,10 @@ const PEDESTRIAN_SCENE := preload("res://scenes/actors/pedestrian.tscn")
 @export var bus_acceleration: float = 120.0
 ## Frenado del camión (px/s²): llega a x = 0 sin pasarse.
 @export var bus_braking: float = 260.0
-@export var bus_half_length: float = 70.0
+@export var bus_half_length: float = 70.0:
+	set(value):
+		bus_half_length = value
+		_refresh()
 ## Distancia mínima (px) que el camión deja con el auto si el auto está adelante en su carril.
 @export var bus_sensor: float = 40.0
 ## Puerta, relativa al centro del camión (del lado de la banqueta).
@@ -100,6 +106,30 @@ const PEDESTRIAN_SCENE := preload("res://scenes/actors/pedestrian.tscn")
 @export var stop_speed: float = 10.0
 @export var fade_time: float = 0.3
 @export var points: int = 10
+@export_group("Cebra")
+## Cebra delante del camión detenido (solo dibujo, se ve siempre).
+@export var zebra_enabled: bool = true:
+	set(value):
+		zebra_enabled = value
+		_refresh()
+## Ancho de la cebra en x (el mismo que el de Crosswalk).
+@export var zebra_width: float = Crosswalk.ZEBRA_WIDTH:
+	set(value):
+		zebra_width = value
+		_refresh()
+## Espacio (px) entre el frente del camión detenido y el borde cercano de la cebra.
+@export var zebra_gap: float = 24.0:
+	set(value):
+		zebra_gap = value
+		_refresh()
+@export var zebra_stripe_height: float = Crosswalk.STRIPE_HEIGHT:
+	set(value):
+		zebra_stripe_height = value
+		_refresh()
+@export var zebra_stripe_gap: float = Crosswalk.STRIPE_GAP:
+	set(value):
+		zebra_stripe_gap = value
+		_refresh()
 
 @onready var _trigger: Area2D = $Trigger
 @onready var _bus: Node2D = $Bus
@@ -175,6 +205,29 @@ func bus_rear_global_x() -> float:
 
 func bus_front_global_x() -> float:
 	return to_global(Vector2(_bus.position.x + bus_half_length, lane_y)).x
+
+
+func has_zebra() -> bool:
+	return zebra_enabled and zebra_width > 0.0
+
+
+## Cebra en coordenadas locales: de zebra_near_x() hacia +x, de banqueta a banqueta.
+## Vacía si no hay cebra.
+func zebra_rect() -> Rect2:
+	if not has_zebra():
+		return Rect2()
+	return Rect2(zebra_near_x(), -road_width / 2.0, zebra_width, road_width)
+
+
+## x local del borde cercano de la cebra (el que encuentra primero el auto).
+func zebra_near_x() -> float:
+	return bus_half_length + zebra_gap
+
+
+func zebra_stripes() -> Array[Rect2]:
+	if not has_zebra():
+		return []
+	return Crosswalk.zebra_stripes(zebra_rect(), zebra_stripe_height, zebra_stripe_gap)
 
 
 func passengers_done() -> bool:
@@ -474,7 +527,11 @@ func _refresh() -> void:
 	queue_redraw()
 
 
+## La cebra va en el lienzo de la pieza: queda debajo de sus hijos (camión, pasajeros)
+## y del auto, que está en Route, después de Rules.
 func _draw() -> void:
+	if has_zebra():
+		Crosswalk.draw_zebra(self, zebra_rect(), zebra_stripe_height, zebra_stripe_gap)
 	if not Engine.is_editor_hint():
 		return
 	var half := road_width / 2.0
