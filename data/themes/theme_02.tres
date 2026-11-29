@@ -9,6 +9,6 @@ sidewalk_walkers = 10
 seed_value = 102
 lot_weights = Array[float]([1.0, 1.0, 1.0, 0.5, 1.0, 0.5, 1.0, 1.0, 1.0, 1.0, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 gap_chance = 0.1
-destination_nodes = PackedStringArray("*")
+destination_nodes = Array[String](["*"])
 destination_icon = 3
 tint = Color(1.0, 0.99, 0.95, 1)

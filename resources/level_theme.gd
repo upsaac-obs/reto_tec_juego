@@ -23,6 +23,9 @@ enum Icon { NONE, TREE, BOOK, FRUIT, HOUSE, BELL, CROSS, BUS }
 @export var no_lots: bool = false
 ## Qué hay detrás de las casas.
 @export var backfill: Backfill = Backfill.ROOFS
+## En la ciudad, segunda fila de casas detrás de la de abajo (lo que se alcanza a ver
+## más allá de las fachadas). En el nivel 8 casi no se ve y pasaría del tope de sprites.
+@export var back_row: bool = true
 @export_group("Banqueta")
 ## Cada cuántos tiles va un árbol en la orilla de la banqueta (0 = ninguno).
 @export var sidewalk_tree_every: int = 6
@@ -41,9 +44,9 @@ enum Icon { NONE, TREE, BOOK, FRUIT, HOUSE, BELL, CROSS, BUS }
 @export var sidewalk_walkers: int = 6
 @export_group("Destino")
 ## Nodos de Decor que forman el destino ("*" = todos). Vacío = el de más a la derecha.
-@export var destination_nodes: PackedStringArray = []
+@export var destination_nodes: Array[String] = []
 ## Nodos de Decor que se esconden (relleno viejo que ahora pone el CityDresser).
-@export var hide_decor: PackedStringArray = []
+@export var hide_decor: Array[String] = []
 @export var destination_icon: Icon = Icon.NONE
 @export_group("Hora del día")
 ## Tinte de todo el nivel con un CanvasModulate (blanco = sin tinte). No se aplica

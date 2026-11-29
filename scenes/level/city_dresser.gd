@@ -74,6 +74,8 @@ const ROOF_BLOCK := Vector2i(3, 2)
 @export var walker_facade_gap: float = 44.0
 @export var walker_curb_gap: float = 28.0
 @export var walker_height: float = 72.0
+## Brillo de la segunda fila de casas (detrás de la primera): un poco más oscura da profundidad.
+@export_range(0.5, 1.0) var back_row_shade: float = 0.86
 ## Probabilidad de un árbol suelto en el pasto o el cerro del fondo.
 @export_range(0.0, 1.0) var backfill_tree_chance: float = 0.06
 
@@ -118,6 +120,14 @@ func _dress() -> void:
 	var lots := _add_layer("Lots")
 	var trees := _add_layer("Trees")
 	if not theme.no_lots:
+		# En la ciudad, una segunda fila detrás: así lo que se alcanza a ver más allá
+		# de las fachadas son más casas y no el relleno de azoteas. Va primero en el
+		# árbol para dibujarse detrás de la fila de enfrente.
+		# Solo abajo: arriba la tapa la barra del HUD. El tema la puede quitar (back_row).
+		if theme.backfill == LevelTheme.Backfill.ROOFS and theme.back_row:
+			var back := _add_layer("LotsBack")
+			city.move_child(back, lots.get_index())
+			_place_lots(1, back, null, 1)
 		for side: int in [-1, 1]:
 			_place_lots(side, lots, trees)
 	_place_backfill_trees(trees)
@@ -260,13 +270,16 @@ func _roof_tile(x: int, depth: int) -> Vector2i:
 
 ## Manzana continua a un lado de la calle (side -1 arriba, 1 abajo): lotes pegados a
 ## la banqueta, sin repetir el mismo dos veces seguidas, con huecos de árbol de vez en cuando.
-func _place_lots(side: int, lots: Node2D, trees: Node2D) -> void:
+## row 0 = la de enfrente; row 1 = la de atrás (sin huecos de árbol, más oscura,
+## empezando a media casa para que no quede alineada con la de enfrente).
+func _place_lots(side: int, lots: Node2D, trees: Node2D, row := 0) -> void:
 	var used := _ground.get_used_rect()
-	var x := float(used.position.x * TILE)
+	var x: float = float(used.position.x * TILE) - (float(TILE) if row == 1 else 0.0)
 	var end := float(used.end.x * TILE)
 	var last := -1
+	var row_offset := float(side) * 2.0 * TILE * row
 	while x < end:
-		if _rng.randf() < theme.gap_chance:
+		if row == 0 and _rng.randf() < theme.gap_chance:
 			_add_tree(trees, Vector2(x, _lot_edge(side) + (-TILE - _rng.randf_range(0.0, 24.0) if side < 0 else _rng.randf_range(0.0, 24.0))))
 			x += TILE
 			continue
@@ -274,12 +287,12 @@ func _place_lots(side: int, lots: Node2D, trees: Node2D) -> void:
 		if index < 0:
 			return
 		var region: Rect2 = LOTS[index]["rect"]
-		var pos := Vector2(x, _lot_edge(side) - region.size.y if side < 0 else _lot_edge(side))
+		var pos := Vector2(x, (_lot_edge(side) - region.size.y if side < 0 else _lot_edge(side)) + row_offset)
 		if _is_reserved(Rect2(pos, region.size)):
 			x += TILE
 			continue
 		var sprite := _make_sprite(LOTS[index]["tex"], region, pos)
-		var shade := 1.0 - _rng.randf() * lot_shade_jitter
+		var shade := (back_row_shade if row == 1 else 1.0) - _rng.randf() * lot_shade_jitter
 		sprite.modulate = Color(shade, shade, shade)
 		lots.add_child(sprite)
 		last = index
