@@ -548,6 +548,8 @@ En `test_level_data.gd`, si revisa claves: `level_08.tres` tiene `scene_path`, `
 
 ## 11. Pendiente: avisos de voz que se pisan (descartado por ahora)
 
+> **Actualización (29 nov):** resuelto con el camino 3. `Feedback` ahora tiene una cola (`max_queued = 2`, sin repetidos): un aviso espera a que termine el anterior en vez de cortarlo, y las faltas siguen interrumpiendo. Las voces ya no son de Piper sino de ElevenLabs (`tools/gen_voces.py`). Lo de abajo queda como registro.
+
 **Problema.** En el nivel 8 varios avisos de voz se cortan unos a otros, porque los triggers están más cerca que lo que dura el aviso (voz + `message_time`, 1 s). `Feedback._show()` reemplaza la burbuja y `play_voice()` corta la voz anterior. Medido con el nivel de la rama de la cebra (`29be02c`), con el conductor cuidadoso a distintas velocidades; la holgura mínima llegaba a −4.7 s:
 
 | Par que se pisa | Cuánto faltaba |
