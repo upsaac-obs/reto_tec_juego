@@ -79,6 +79,8 @@ func run() -> void:
 	var car_stopped_at := -1.0
 	var departed_at := -1.0
 	var passengers_ok := false
+	var max_late := 0
+	var late_done_at_departure := false
 	var t := 0.0
 	while bus.state != BusStop.State.GONE and t < 40.0:
 		await get_tree().physics_frame
@@ -90,8 +92,11 @@ func run() -> void:
 			if bus.state == BusStop.State.DEPARTING:
 				departed_at = t
 				passengers_ok = bus.passengers_done()
+				late_done_at_departure = bus.late_walking_count() == 0
 				for p in bus.passengers():
 					passengers_ok = passengers_ok and (not p.visible or p.modulate.a <= 0.01)
+		if bus.state == BusStop.State.STOPPED:
+			max_late = maxi(max_late, bus.late_walking_count())
 		if car_stopped_at < 0.0 and bus.state == BusStop.State.STOPPED and car.speed < bus.stop_speed:
 			car_stopped_at = t
 	check(str(seen) == "[0, 1, 2, 3, 4]", "estados IDLE → ARRIVING → STOPPED → DEPARTING → GONE (%s)" % str(seen))
@@ -101,6 +106,8 @@ func run() -> void:
 	check(car_stopped_at >= 0.0 and departed_at - car_stopped_at >= bus.min_dwell - 0.1,
 		"el camión no arranca antes de min_dwell desde que el auto llegó a esperar (%.1f s)" % (departed_at - car_stopped_at))
 	check(passengers_ok, "al arrancar, todos los pasajeros terminaron y ya no se ven")
+	check(max_late >= 1, "mientras el camión sigue detenido llega más gente a subir")
+	check(late_done_at_departure, "el camión arranca hasta que subió la última persona")
 	check(bus.was_rewarded() and not bus.has_faulted() and rm.points == 10 and distance_faults() == 0,
 		"esperar detrás en el carril 2 da +10 (distance) y ninguna falta")
 	await close_level()
@@ -130,7 +137,7 @@ func run() -> void:
 	await until(func() -> bool: return car.global_position.x > 5800.0, 10.0)
 	check(bus.has_faulted() and distance_faults() == 1, "pasar junto al camión detenido es falta distance (%d)" % distance_faults())
 	await until(func() -> bool: return bus.state == BusStop.State.GONE, 20.0)
-	check(not bus.was_rewarded() and rm.points == 0 and distance_faults() == 1, "una sola falta y sin +10 aunque pase todo el camión")
+	check(not bus.was_rewarded() and rm.points == 0 and distance_faults() == 1, "una sola falta y sin +10 aunque pase todo el camión (puntos %d, %s)" % [rm.points, str(rm.infractions)])
 	check(rm.get_stars() < 3, "sin esperar detrás del camión no se sacan 3 estrellas")
 	await close_level()
 
@@ -219,6 +226,6 @@ func run() -> void:
 		check(bus2.was_rewarded(), "%s: esperar detrás del camión en el clímax da +10" % mode)
 		driver.brake_after = INF
 		await until(func() -> bool: return bike.is_done() or car.progress > 10800.0, 30.0)
-		check(bike.was_rewarded() and rm.faults == 0, "%s: luego el auto rebasa a la bici por el carril separado (+10)" % mode)
+		check(bike.was_rewarded() and rm.faults == 0, "%s: luego el auto rebasa a la bici por el carril separado (+10) (%s, %s, faltas %d)" % [mode, bike.was_rewarded(), str(rm.infractions), rm.faults])
 		await close_level()
 	GameState.mode = GameState.MODE_GRANDE

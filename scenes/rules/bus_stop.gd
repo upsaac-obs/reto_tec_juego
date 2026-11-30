@@ -7,6 +7,9 @@ extends RulePiece
 ## nodo para otras direcciones). Todo se calcula en coordenadas locales.
 ## - Al cruzar Trigger, el camión aparece atrás de la parada, llega y se detiene
 ##   en x = 0. Baja y sube gente (solo entre la puerta y la banqueta).
+## - Mientras el camión sigue detenido, llegan más personas por la banqueta y
+##   suben (late_*): así se ve por qué hay que seguir esperando. Arranca cuando
+##   sube la última.
 ## - Falta (distance, FALTA_CAMION) si, con el camión detenido, el frente del auto
 ##   rebasa la parte de atrás del camión por otro carril. Una por pasada.
 ## - +10 (distance, BIEN_CAMION) si el auto esperó detrás, detenido por su cuenta,
@@ -65,6 +68,14 @@ const PEDESTRIAN_SCENE := preload("res://scenes/actors/pedestrian.tscn")
 @export var passenger_interval: float = 0.6
 ## Separación en x entre las personas que esperan o llegan a la parada.
 @export var passenger_spacing: float = 24.0
+## Personas que siguen llegando a subir mientras el camión no arranca (vacío = las de passengers_on).
+@export var late_passengers: Array[SpriteFrames] = []
+## Segundos entre una persona que llega tarde y la siguiente.
+@export var late_interval: float = 1.3
+## De dónde salen (relativo al camión detenido, sobre la banqueta, atrás de la parada).
+@export var late_start_offset: Vector2 = Vector2(-60.0, 168.0)
+## Van apurados para alcanzar el camión (px/s).
+@export var late_walk_speed: float = 85.0
 ## Margen (s) tras desvanecerse una persona antes de contarla como que ya llegó.
 @export var passenger_fade_margin: float = 0.1
 ## Segundos que el camión se queda detenido después de que el auto llegó a
@@ -113,6 +124,10 @@ var _off: Array[Pedestrian] = []
 var _on: Array[Pedestrian] = []
 var _arrived: int = 0
 var _boarding: bool = false
+var _late: Array[Pedestrian] = []
+## Personas que llegaron tarde y todavía van caminando a la puerta.
+var _late_walking: Array[Pedestrian] = []
+var _late_left: float = 0.0
 var _fade: Tween
 ## Sube en cada reinicio para ignorar los temporizadores de una pasada anterior.
 var _round: int = 0
@@ -126,6 +141,15 @@ func _ready() -> void:
 		_off.append(_make_passenger(frames))
 	for frames in passengers_on:
 		_on.append(_make_passenger(frames))
+	var late_frames := late_passengers if not late_passengers.is_empty() else passengers_on
+	for i in 3:
+		if late_frames.is_empty():
+			break
+		var person := _make_passenger(late_frames[i % late_frames.size()], false)
+		person.walk_speed = late_walk_speed
+		person.arrived.connect(_on_late_arrived.bind(person))
+		person.hide()
+		_late.append(person)
 	_reset()
 	_trigger.area_entered.connect(_on_trigger_entered)
 
@@ -169,13 +193,14 @@ func passengers() -> Array[Pedestrian]:
 	return _off + _on
 
 
-func _make_passenger(frames: SpriteFrames) -> Pedestrian:
+func _make_passenger(frames: SpriteFrames, counted := true) -> Pedestrian:
 	var person := PEDESTRIAN_SCENE.instantiate() as Pedestrian
 	person.sprite_frames = frames
 	person.walk_speed = passenger_walk_speed
 	person.z_index = 1
 	add_child(person)
-	person.arrived.connect(_on_passenger_arrived.bind(person))
+	if counted:
+		person.arrived.connect(_on_passenger_arrived.bind(person))
 	return person
 
 
@@ -203,6 +228,7 @@ func _physics_process(delta: float) -> void:
 				_enter_stopped()
 		State.STOPPED:
 			stopped_time += delta
+			_update_late(delta)
 		State.DEPARTING:
 			_drive_bus(delta, INF)
 			if _bus.position.x >= bus_end_x:
@@ -214,9 +240,50 @@ func _physics_process(delta: float) -> void:
 		_set_stop_request(false)
 		return
 	_check_car(delta)
-	if state == State.STOPPED and passengers_done() and \
-			(close_time >= min_dwell or _faulted or stopped_time >= max_dwell):
+	if state == State.STOPPED and passengers_done() and _late_walking.is_empty() and _dwell_done():
 		_depart()
+
+
+## Ya se puede ir: el auto esperó lo suficiente, hubo falta o pasó el tiempo máximo.
+func _dwell_done() -> bool:
+	return close_time >= min_dwell or _faulted or stopped_time >= max_dwell
+
+
+## Mientras no se cumple la espera, sigue llegando gente a subir, una por una.
+func _update_late(delta: float) -> void:
+	if not passengers_done() or _dwell_done():
+		return
+	# Quien ya no alcanza a subir antes de que termine la espera no sale: el camión
+	# arranca a la misma hora que si no llegara nadie.
+	var walk_time := late_start_offset.distance_to(door_offset) / late_walk_speed + fade_time
+	if close_time + walk_time >= min_dwell or stopped_time + walk_time >= max_dwell:
+		return
+	_late_left -= delta
+	if _late_left > 0.0:
+		return
+	for person in _late:
+		if not _late_walking.has(person):
+			_late_left = late_interval
+			_late_walking.append(person)
+			person.reset_at(_bus.position + late_start_offset)
+			person.modulate.a = 0.0
+			person.create_tween().tween_property(person, ^"modulate:a", 1.0, fade_time)
+			person.walk_to(_bus.position + door_offset)
+			return
+
+
+## Quien llegó tarde sube: se desvanece en la puerta.
+func _on_late_arrived(person: Pedestrian) -> void:
+	var round_id := _round
+	person.fade_out()
+	await get_tree().create_timer(person.fade_time + passenger_fade_margin, false, true).timeout
+	if round_id == _round:
+		_late_walking.erase(person)
+
+
+## Cuántas personas llegaron tarde a subir y todavía van caminando (para las pruebas).
+func late_walking_count() -> int:
+	return _late_walking.size()
 
 
 func _check_car(delta: float) -> void:
@@ -372,6 +439,11 @@ func _reset() -> void:
 		_on[i].reset_at(_spot(i))
 	_arrived = 0
 	_boarding = false
+	for person in _late:
+		person.reset_at(_bus.position + late_start_offset)
+		person.hide()
+	_late_walking.clear()
+	_late_left = 0.0
 	_faulted = false
 	_rewarded = false
 	_auto_stopped = false
