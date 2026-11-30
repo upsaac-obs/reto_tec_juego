@@ -6,6 +6,10 @@ extends TestCase
 func run() -> void:
 	check(AudioServer.get_bus_index(AudioManager.BUS_MUSIC) != -1, "existe el bus de música")
 	check(AudioServer.get_bus_index(AudioManager.BUS_SFX) != -1, "existe el bus de efectos")
+	var voice_bus := AudioServer.get_bus_index(AudioManager.BUS_VOICE)
+	check(voice_bus != -1 and AudioServer.get_bus_effect(voice_bus, 0) is AudioEffectHardLimiter, "existe el bus de voz, con limitador")
+	check(AudioServer.get_bus_volume_db(voice_bus) > AudioServer.get_bus_volume_db(AudioServer.get_bus_index(AudioManager.BUS_MUSIC)) + 20.0, "la voz va muy por encima de la música")
+	check(Feedback._voice.bus == AudioManager.BUS_VOICE, "el copiloto habla por el bus de voz")
 
 	var missing: PackedStringArray = []
 	for sfx in ["brake", "horn", "celebration", "fault", "phone_ring", "phone_vibrate",

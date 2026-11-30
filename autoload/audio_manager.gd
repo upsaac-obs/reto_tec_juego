@@ -19,6 +19,8 @@ const MUSIC_LEVEL := "res://assets/audio/musica/nivel.ogg"
 const MUSIC_MENU_JINGLE := "res://assets/audio/musica/menu_jingle.ogg"
 const BUS_MUSIC := &"Musica"
 const BUS_SFX := &"Efectos"
+## La voz del copiloto (Feedback la manda aquí): más fuerte que todo, con limitador.
+const BUS_VOICE := &"Voz"
 ## Nombre del bucle → archivo en assets/audio/sfx/.
 const LOOPS := {
 	&"engine": &"engine_loop",
@@ -27,15 +29,18 @@ const LOOPS := {
 }
 
 ## Volumen de la música (bajito para que la voz del copiloto se entienda).
-@export var music_volume_db: float = -18.0
+@export var music_volume_db: float = -24.0
 ## Cuánto baja la música mientras habla el copiloto, y en cuántos segundos
 ## regresa al terminar la voz.
 @export var duck_db: float = 9.0
 @export var duck_release: float = 0.5
+## Volumen de la voz del copiloto. Arriba de 0 dB: el limitador evita que sature.
+@export var voice_volume_db: float = 4.0
+@export var voice_limit_db: float = -1.0
 ## Volumen de los efectos.
 @export var sfx_volume_db: float = -4.0
 ## Volumen de cada bucle (el motor suena todo el nivel: va más bajo).
-@export var loop_volume_db := {&"engine": -12.0, &"turn_signal": -8.0, &"rain": -10.0}
+@export var loop_volume_db := {&"engine": -5.0, &"turn_signal": -8.0, &"rain": -10.0}
 ## Cuántos efectos cortos pueden sonar a la vez.
 @export var sfx_channels: int = 6
 ## Segundos de fundido al empezar o parar la música.
@@ -61,6 +66,12 @@ func _init() -> void:
 func _ready() -> void:
 	_ensure_bus(BUS_MUSIC, music_volume_db)
 	_ensure_bus(BUS_SFX, sfx_volume_db)
+	_ensure_bus(BUS_VOICE, voice_volume_db)
+	var voice_bus := AudioServer.get_bus_index(BUS_VOICE)
+	if AudioServer.get_bus_effect_count(voice_bus) == 0:
+		var limiter := AudioEffectHardLimiter.new()
+		limiter.ceiling_db = voice_limit_db
+		AudioServer.add_bus_effect(voice_bus, limiter)
 	for i in sfx_channels:
 		var p := AudioStreamPlayer.new()
 		p.bus = BUS_SFX

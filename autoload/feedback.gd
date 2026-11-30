@@ -62,6 +62,7 @@ func _ready() -> void:
 	_bubble = BUBBLE_SCENE.instantiate()
 	add_child(_bubble)
 	_voice = AudioStreamPlayer.new()
+	_voice.bus = AudioManager.BUS_VOICE
 	add_child(_voice)
 	_sfx = AudioStreamPlayer.new()
 	_sfx.stream = GOOD_SOUND
