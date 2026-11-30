@@ -160,6 +160,7 @@ start_lane = 1
 
 [node name="Traffic" type="Node2D" parent="." node_paths=PackedStringArray("traffic_light")]
 script = ExtResource("24_y3tx1")
-start_x = PackedFloat32Array(-1000, -3000, -7000)
-speeds = PackedFloat32Array(230, 220, 240)
+start_x = PackedFloat32Array(-1000, -2200, -3000, -5000, -7000, -9000)
+speeds = PackedFloat32Array(230, 225, 220, 235, 240, 230)
+grande_only = Array[bool]([false, false, true, false, true, true])
 traffic_light = NodePath("../Rules/TrafficLight")
