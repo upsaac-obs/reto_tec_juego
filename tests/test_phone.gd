@@ -395,6 +395,8 @@ func _traffic() -> void:
 	for mode in [GameState.MODE_GRANDE, GameState.MODE_PEQUE]:
 		await open_level(mode)
 		var traffic := level.get_node("TrafficLeft") as Path2D
+		# Misma semilla en los dos modos: la comparación no depende de la suerte.
+		seed(6)
 		var seen := {}
 		var behind := false
 		car.restart_at(before_phone3())
@@ -413,4 +415,4 @@ func _traffic() -> void:
 		check(traffic.get("start_point").x > (level.get_node("Rules/TrafficLight1") as Node2D).position.x, "%s: el tráfico empieza después del semáforo" % mode)
 		await close_level()
 	check(counts[GameState.MODE_GRANDE] >= 2, "grande: pasan varios autos por el carril izquierdo")
-	check(counts[GameState.MODE_PEQUE] <= counts[GameState.MODE_GRANDE], "peque: igual o menos tráfico que grande")
+	check(counts[GameState.MODE_PEQUE] <= counts[GameState.MODE_GRANDE], "peque: igual o menos tráfico que grande (%d contra %d)" % [counts[GameState.MODE_PEQUE], counts[GameState.MODE_GRANDE]])
