@@ -37,7 +37,7 @@ data class GodotState(
     val tutorsOverLevel: Boolean = false,
 )
 
-/** Mensajes de Godot → nativo ya leídos (contrato en docs/arquitectura.md, sección 3). */
+/** Mensajes de Godot → nativo ya leídos (contrato en docs/tecnico/arquitectura.md, sección 3). */
 sealed interface BridgeEvent {
     data object EngineReady : BridgeEvent
     data class LevelStarted(val levelId: Int) : BridgeEvent

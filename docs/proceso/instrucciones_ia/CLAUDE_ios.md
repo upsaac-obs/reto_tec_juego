@@ -4,7 +4,7 @@ Estás en la Mac del equipo de RutaKids. Tu trabajo es terminar la **mitad de iO
 
 ## Contexto que tienes que leer
 
-- `docs/arquitectura.md`: la propuesta, el **contrato del puente** (sección 3), el ciclo de vida (sección 4), los hallazgos H1–H13 y el spike (sección 6).
+- `docs/tecnico/arquitectura.md`: la propuesta, el **contrato del puente** (sección 3), el ciclo de vida (sección 4), los hallazgos H1–H13 y el spike (sección 6).
 - `native/ios/README.md`: pasos para personas (preparar la Mac, compilar, qué medir).
 - `native/android/`: la mitad de Android, que **ya funciona** en un Galaxy A15. Úsala como referencia de comportamiento (`MainActivity.kt`, `RutaBridgePlugin.kt`).
 - `CLAUDE.md` de la raíz: reglas del juego (sin internet, sin datos personales, textos con `tr()`).
@@ -38,12 +38,12 @@ El código Swift está en `native/ios/RutaKidsSpike/` (`RutaKidsSpikeApp.swift`,
 5. Segundo plano: con un nivel abierto, salir y regresar pausa y reanuda.
 6. Botón "Abrir y cerrar 10 veces": anota la lista de memoria y que no haya cierres.
 7. Mediciones: tiempo hasta ver el menú, tiempo hasta `engine_ready`, memoria, tamaño de la app (Ajustes → Almacenamiento) y modelo/versión de iOS del dispositivo.
-8. Anota los resultados en `docs/arquitectura.md`, sección 6 (marca las casillas de iOS y escribe los números junto a los de Android), y cualquier hallazgo nuevo en la tabla de la sección 5.
+8. Anota los resultados en `docs/tecnico/arquitectura.md`, sección 6 (marca las casillas de iOS y escribe los números junto a los de Android), y cualquier hallazgo nuevo en la tabla de la sección 5.
 
 ## Reglas
 
 - Trabaja en la rama `feature/spike-ios`. Haz commits pequeños con mensajes en español y termina cada mensaje con la línea de coautoría que te indique tu configuración.
-- **No cambies el contrato del puente** sin actualizar `docs/arquitectura.md` y avisar: Android ya lo implementa igual.
+- **No cambies el contrato del puente** sin actualizar `docs/tecnico/arquitectura.md` y avisar: Android ya lo implementa igual.
 - No agregues dependencias con internet, analíticas ni SDKs de terceros (REQ-5, REQ-6).
 - No hagas `git push` ni instales programas sin preguntar primero a la persona.
 - No inventes números: solo anota lo que mediste en el dispositivo.

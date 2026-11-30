@@ -1,7 +1,7 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 extends TestCase
 ## Puente del lado de Godot (BridgeClient) con el FakeBridge: contrato de
-## docs/arquitectura.md, sección 3.
+## docs/tecnico/arquitectura.md, sección 3.
 
 
 func last(event: String) -> Variant:

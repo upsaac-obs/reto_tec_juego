@@ -7,7 +7,7 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Puente con Godot (contrato en docs/arquitectura.md, sección 3).
+ * Puente con Godot (contrato en docs/tecnico/arquitectura.md, sección 3).
  * - Nativo → Godot: señales start_level, pause_level, resume_level, abort_level, set_muted.
  * - Godot → nativo: Godot llama notify(event, json); se pasa a [onEvent] en el hilo principal.
  * En GDScript se obtiene con Engine.get_singleton("RutaBridge").

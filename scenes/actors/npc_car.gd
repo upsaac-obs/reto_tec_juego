@@ -12,7 +12,7 @@ signal left_route
 
 const Palette := preload("res://autoload/game_state.gd")
 const CARS := preload("res://assets/sprites/vehicles/npc_cars.png")
-## Color de cada auto de npc_cars.png, en orden (docs/arte_v2/codex/lotes/04_vehiculos.md).
+## Color de cada auto de npc_cars.png, en orden (docs/diseno/arte_v2/codex/lotes/04_vehiculos.md).
 const CAR_COLORS: Array[Color] = [Color("#7FC8E8"), Color("#9CC9A7"), Color("#3FB8AF"), Color("#BFB0D2"),
 		Color("#E86F56"), Color("#7C8DA6"), Color("#F3CFAA"), Color("#F6F1EA")]
 const CAR_SIZE := Vector2(70, 38)

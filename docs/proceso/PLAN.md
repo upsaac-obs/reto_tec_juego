@@ -1,6 +1,6 @@
 # RutaKids — plan de desarrollo
 
-Una tarea por sesión. Una fase termina cuando se cumple su criterio de terminado. Reglas del proyecto en `CLAUDE.md`; diseño del juego en `docs/diseno.md`.
+Una tarea por sesión. Una fase termina cuando se cumple su criterio de terminado. Reglas del proyecto en `CLAUDE.md`; diseño del juego en `docs/diseno/RutaKids_diseno_del_juego.pdf`.
 
 Hitos: prototipo 6 oct (hito 3) · pruebas listas 25 oct (hito 4) · entrega final 15 nov (hito 5).
 
@@ -26,7 +26,7 @@ Hitos: prototipo 6 oct (hito 3) · pruebas listas 25 oct (hito 4) · entrega fin
 - [ ] **SaveData**: `user://save.cfg` con estrellas por nivel, puntos, modo y silencio. No guarda nada en modo kiosco.
 - [ ] **TrafficLight** (rojo, amarillo, verde con tiempos `@export`; la luz se distingue por posición, no solo por color), **SpeedZone** (falta si pasa el límite más de 2 s) y **BikeLane** (falta si el auto la invade).
 - [ ] **Selección de niveles** con estrellas. Un nivel se desbloquea con 1 estrella en el anterior.
-- [ ] **Nivel 0** (tutorial), **Nivel 1** (Primero el peatón) y **Nivel 2** (Respeta las señales). Ver tabla de niveles en `docs/diseno.md`.
+- [ ] **Nivel 0** (tutorial), **Nivel 1** (Primero el peatón) y **Nivel 2** (Respeta las señales). Ver tabla de niveles en `docs/diseno/RutaKids_diseno_del_juego.pdf`.
 
 ## Fase 2 · Contenido (13 al 22 oct)
 

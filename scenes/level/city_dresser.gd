@@ -1,7 +1,7 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 class_name CityDresser
 extends Node
-## Viste la ciudad de un nivel al cargarlo (docs/plan_visual.md, fase 0): quita las
+## Viste la ciudad de un nivel al cargarlo (docs/diseno/plan_visual.md, fase 0): quita las
 ## casas provisionales del tilemap, pone manzanas continuas con casas.png y
 ## edificios.png pegadas a la banqueta, azoteas o pasto detrás, árboles en la
 ## banqueta, el ícono del destino y el tinte de la hora del día.

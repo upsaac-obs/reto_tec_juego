@@ -26,7 +26,7 @@ const COLOR_GLASS := Color("#7FC8E8")
 const COLOR_SKIN_LIGHT := Color("#F2C29B")
 const COLOR_SKIN_MEDIUM := Color("#C68B59")
 const COLOR_SKIN_DARK := Color("#8A5A3B")
-# Extra del plan visual (docs/plan_visual.md): ciudad poblana poco saturada.
+# Extra del plan visual (docs/diseno/plan_visual.md): ciudad poblana poco saturada.
 const COLOR_SIDEWALK_JOINT := Color("#968A85")
 const COLOR_GRASS_SOFT := Color("#5E9A5A")
 const COLOR_BRICK := Color("#B5523B")

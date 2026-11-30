@@ -3,7 +3,7 @@ import Foundation
 import SwiftGodot
 import SwiftGodotKit
 
-/// Puente con Godot (contrato en docs/arquitectura.md, sección 3). No guarda nada ni
+/// Puente con Godot (contrato en docs/tecnico/arquitectura.md, sección 3). No guarda nada ni
 /// conoce las pantallas: solo manda comandos y avisa de los eventos con closures.
 ///
 /// En iOS Godot no registra un singleton: la app busca el nodo

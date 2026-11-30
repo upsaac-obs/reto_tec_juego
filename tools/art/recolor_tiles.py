@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Creación y desarrollo: Dylan Isaac Mancilla López
-"""Genera assets/tiles/street_v2.png desde street_provisional.png (docs/plan_visual.md, fase 0).
+"""Genera assets/tiles/street_v2.png desde street_provisional.png (docs/diseno/plan_visual.md, fase 0).
 
 - Filas 0-3: las mismas posiciones del tileset provisional, recoloreadas
   (banqueta de cantera, pasto menos saturado). Así los niveles no cambian de coordenadas.

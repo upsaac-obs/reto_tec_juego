@@ -1,7 +1,7 @@
 # RutaKids — app de Android
 
 App nativa (Kotlin + Jetpack Compose) con Godot 4.7.2 adentro (`godot-lib` + plugin `RutaBridge`).
-El contrato del puente está en `docs/arquitectura.md`, secciones 3 a 5.
+El contrato del puente está en `docs/tecnico/arquitectura.md`, secciones 3 a 5.
 
 ## Requisitos
 
@@ -42,7 +42,7 @@ Si falta `keystore.properties`, Gradle avisa con un `AVISO` y firma el release c
 # APK: app/build/outputs/apk/release/app-release.apk
 ```
 
-Tamaño esperado (medido el 14 oct, `docs/arquitectura.md`): ~150 MB con arm64 + armv7 y ~78 MB solo arm64.
+Tamaño esperado (medido el 14 oct, `docs/tecnico/arquitectura.md`): ~150 MB con arm64 + armv7 y ~78 MB solo arm64.
 Casi todo es `libgodot_android.so` (71 MB por arquitectura, ya sin símbolos). Para Google Play conviene
 `./gradlew bundleRelease` (cada celular baja solo su arquitectura).
 

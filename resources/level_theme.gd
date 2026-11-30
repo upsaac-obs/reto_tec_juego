@@ -1,7 +1,7 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 class_name LevelTheme
 extends Resource
-## Cómo se viste la ciudad de un nivel (docs/plan_visual.md). Lo lee CityDresser
+## Cómo se viste la ciudad de un nivel (docs/diseno/plan_visual.md). Lo lee CityDresser
 ## desde data/themes/theme_XX.tres, con el mismo número que levels/level_XX.tscn.
 ## Solo es decoración: no cambia reglas, piezas ni la ruta.
 

@@ -1,6 +1,6 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 class_name Vehicles
-## Vehículos del garaje (docs/arte_v2/codex/lotes/11_garaje.md). El nativo elige uno
+## Vehículos del garaje (docs/diseno/arte_v2/codex/lotes/11_garaje.md). El nativo elige uno
 ## y lo manda en start_level ("vehicle"); aquí solo se cambia cómo se ve el auto del
 ## jugador. Los precios y la compra viven en las apps nativas.
 ## Todos los autos tienen la huella del auto rojo (69 × 41) y usan sus luces; la moto

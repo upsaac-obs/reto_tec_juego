@@ -1,6 +1,6 @@
 # Nivel 8 · Comparte el camino — ficha de diseño
 
-Esta ficha sigue `docs/plan_cierre.md` y `CLAUDE.md`. En resumen: Peque tiene las mismas reglas que Grande, no hay reglas nuevas fuera del diseño y el destino usa arte que ya existe. Lo único que cambia entre modos es el tráfico. Si algo no se puede hacer como dice aquí, se pregunta antes de inventar.
+Esta ficha sigue `docs/proceso/plan_cierre.md` y `CLAUDE.md`. En resumen: Peque tiene las mismas reglas que Grande, no hay reglas nuevas fuera del diseño y el destino usa arte que ya existe. Lo único que cambia entre modos es el tráfico. Si algo no se puede hacer como dice aquí, se pregunta antes de inventar.
 
 - **Decálogo:** 5 · Comparte el camino.
 - **Diseño:** "Avenida con ciclovía, motos y un camión que se detiene en su parada. Se evalúa: dejar distancia con el ciclista y no rebasar el camión detenido."

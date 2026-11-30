@@ -3,7 +3,7 @@ import SwiftGodot
 import SwiftGodotKit
 import SwiftUI
 
-/// Spike de la arquitectura híbrida en iOS (docs/arquitectura.md, sección 6).
+/// Spike de la arquitectura híbrida en iOS (docs/tecnico/arquitectura.md, sección 6).
 /// Godot arranca una sola vez y nunca se destruye entre niveles (H1): su vista
 /// siempre existe y el menú nativo se pone encima mientras no hay nivel abierto.
 @main

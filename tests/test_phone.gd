@@ -161,7 +161,7 @@ func _zone_start(piece: Node2D) -> float:
 	return -1.0
 
 
-# Regla de espacio (docs/niveles/nivel_06.md §2): lo que avanza el auto a fondo
+# Regla de espacio (docs/diseno/niveles/nivel_06.md §2): lo que avanza el auto a fondo
 # mientras suena y tapa el celular no llega a la zona de la siguiente pieza.
 func _spacing() -> void:
 	await open_level(GameState.MODE_GRANDE)

@@ -2,7 +2,7 @@
 
 Decálogo 7. Diseño: *"Atardecer, un túnel y lluvia. Aparecen ciclistas con casco y reflejantes. Se evalúa: encender las luces en tramos oscuros."* Frase final: **"Si te ven, te cuidan."** (`FRASE_07`).
 
-Esta ficha sigue `docs/plan_cierre.md` (Peque con las mismas reglas que Grande; no hay reglas nuevas; destinos con arte existente) y `CLAUDE.md`.
+Esta ficha sigue `docs/proceso/plan_cierre.md` (Peque con las mismas reglas que Grande; no hay reglas nuevas; destinos con arte existente) y `CLAUDE.md`.
 
 ---
 
@@ -251,7 +251,7 @@ Es lo mínimo que esta ficha supone. Si la base usa otros nombres, solo se cambi
    - Si la base dibuja faros (cono o sprite), bien. `dark_zone` dibuja su propio haz dentro de los tramos, así que el nivel no depende de eso.
 2. **`hud.gd` / `hud.tscn`:**
    - `@export var show_lights_button: bool = false`
-   - Un `TouchScreenButton` `%Lights` con `action = "car_lights"` (como `Seatbelt`) e ícono #16 de `docs/prompts_assets.md`, apagado o encendido según `car.headlights_changed`.
+   - Un `TouchScreenButton` `%Lights` con `action = "car_lights"` (como `Seatbelt`) e ícono #16 de `docs/proceso/prompts_assets.md`, apagado o encendido según `car.headlights_changed`.
    - Solo se ve si `show_lights_button` es `true`, y en los dos modos. El nivel 7 lo pone en `true` sobrescribiendo la propiedad del nodo `Hud` en `level_07.tscn`.
 3. **`project.godot`:** la acción `car_lights` (tecla `L` para probar en el editor).
 4. **`tests/test_levels.gd`** (también es de la base): el conductor cuidadoso tiene que **prender las luces al empezar** cuando el nivel tenga algún `DarkZone` en `Rules`, con `car.set_headlights(true)` o `tap(&"car_lights")`, y **volver a prenderlas** cada vez que el auto esté dentro de una pieza del grupo `needs_headlights` (`is_car_inside()`), porque `DarkZone` las apaga al salir de cada tramo. Sin esto, el nivel 7 no se puede terminar con 3 estrellas en la prueba general.
@@ -372,7 +372,7 @@ BOTON_LUCES,Luces
 - Tinte de atardecer (`CanvasModulate`).
 
 **Provisionales (cuando llegue el arte final, se cambian sin tocar la lógica):**
-- **Botón de luces:** ícono #16 de `docs/prompts_assets.md`, pendiente. Mientras tanto, la base usa uno provisional.
-- **Ciclista con casco y reflejantes:** prompt #4 de `docs/prompts_fase3.md`. Mientras tanto, `cyclist_frames.tres` con los `ColorRect` reflejantes.
-- **Charcos y gota:** prompt #3 de `docs/prompts_fase3.md`. Fuera de alcance por el recorte; la lluvia son partículas sin textura.
+- **Botón de luces:** ícono #16 de `docs/proceso/prompts_assets.md`, pendiente. Mientras tanto, la base usa uno provisional.
+- **Ciclista con casco y reflejantes:** prompt #4 de `docs/proceso/prompts_fase3.md`. Mientras tanto, `cyclist_frames.tres` con los `ColorRect` reflejantes.
+- **Charcos y gota:** prompt #3 de `docs/proceso/prompts_fase3.md`. Fuera de alcance por el recorte; la lluvia son partículas sin textura.
 - **Túnel visto desde arriba:** los sprites actuales están en 3/4. Si se pide arte nuevo, sería un techo o una boca de túnel en vista cenital de 256 px de alto.

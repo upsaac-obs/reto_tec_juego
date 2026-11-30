@@ -24,7 +24,7 @@ Hoy faltan los niveles **5, 6, 7 y 8**, el audio y el cierre de Android.
 
 | Fase | Quién (rol) | Qué | Depende de |
 | --- | --- | --- | --- |
-| 1 Diseño | game-designer + level-designer + writer (uno por nivel), revisa creative-director | Una ficha por nivel en `docs/niveles/nivel_0X.md`: regla, recorrido, momentos, Peque/Grande, textos | — |
+| 1 Diseño | game-designer + level-designer + writer (uno por nivel), revisa creative-director | Una ficha por nivel en `docs/diseno/niveles/nivel_0X.md`: regla, recorrido, momentos, Peque/Grande, textos | — |
 | 2 Base técnica | lead-programmer | Cambios en archivos compartidos, una sola vez (ver abajo) | — |
 | 2 Audio | sound-designer | Efectos `.wav` y voces de todas las claves | — |
 | 2 Android | ui-programmer / release-manager | Lista 0–8, kiosco de 60 s, `inactivity_timeout`, release listo sin la llave | — |

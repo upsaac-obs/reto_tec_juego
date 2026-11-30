@@ -1,6 +1,6 @@
 # Nivel 5 · Sin prisa
 
-Ficha de diseño (fase 1 del `docs/plan_cierre.md`). Roles: game-designer + level-designer + writer. Revisa: creative-director.
+Ficha de diseño (fase 1 del `docs/proceso/plan_cierre.md`). Roles: game-designer + level-designer + writer. Revisa: creative-director.
 
 ## 1. Resumen y objetivo
 
@@ -543,7 +543,7 @@ Lo cambia **la base técnica**, no este nivel. Hay que avisarle al lead-programm
 
 | Falta | Provisional | Arte final (si se pide) |
 | --- | --- | --- |
-| Pelota | `draw_circle` dorado `COLOR_GOLD` con una raya `COLOR_ADO_RED` que gira, contorno `COLOR_OUTLINE` y sombra `COLOR_SHADOW`, de radio 9 | Sprite de 24 × 24 con 4 cuadros de giro (ver `docs/prompts_listos_fase1.md`, escena de la pelota) |
+| Pelota | `draw_circle` dorado `COLOR_GOLD` con una raya `COLOR_ADO_RED` que gira, contorno `COLOR_OUTLINE` y sombra `COLOR_SHADOW`, de radio 9 | Sprite de 24 × 24 con 4 cuadros de giro (ver `docs/proceso/prompts_listos_fase1.md`, escena de la pelota) |
 | Tablero de salidas (mundo y widget) | Rectángulos de la paleta y `Label`/`draw_string` con `tr()` | Sprite del tablero de 144 × 64 sin texto (el texto siempre por código) |
 | Calle que cruza en `yellow_crossing` | Rectángulo `COLOR_ASPHALT` con rayas, como en `blind_crossing` | — |
 | Sonido de la pelota rebotando | Ninguno (opcional) | `assets/audio/sfx/ball.wav`, para el sound-designer |

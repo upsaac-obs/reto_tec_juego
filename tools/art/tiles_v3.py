@@ -16,7 +16,7 @@ usan los niveles y el CityDresser, así que no hay que repintar nada:
   fila 5: azoteas del fondo: (0) tinaco (1) tendedero (2) impermeabilizante
           (3) macetas (4) tragaluz (5) tinacos y antena (6-7) losa lisa en dos tonos
 
-Colores y formas: docs/arte_v2/codex/estilo.md y la revisión de arte (§2.6).
+Colores y formas: docs/diseno/arte_v2/codex/estilo.md y la revisión de arte (§2.6).
 Se dibuja a 4× y se reduce, para tener orillas suaves. Determinista.
 Uso: python3 tools/art/tiles_v3.py
 """

@@ -6,7 +6,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.util.Log
 
-/** Kiosco: segundos sin tocar en los menús antes de volver a Inicio (docs/sprint_15_28_oct.md, sección 5). */
+/** Kiosco: segundos sin tocar en los menús antes de volver a Inicio (docs/proceso/sprint_15_28_oct.md, sección 5). */
 const val KIOSK_IDLE_TIMEOUT_MS = 60_000L
 
 /** Cada cuánto se revisa el tiempo sin tocar. */

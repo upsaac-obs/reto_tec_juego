@@ -1,6 +1,6 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 extends Node
-## Capturas de los 9 niveles en modo peque para revisar el arte (docs/plan_visual.md).
+## Capturas de los 9 niveles en modo peque para revisar el arte (docs/diseno/plan_visual.md).
 ## Necesita ventana (no --headless):
 ##   godot --path . --resolution 1280x720 res://tools/capturas.tscn -- --out=/ruta/carpeta
 ## Guarda nivel_N_XXs.png a 1.5, 7, 14 y 22 s de cada nivel, y nivel_N_destino.png

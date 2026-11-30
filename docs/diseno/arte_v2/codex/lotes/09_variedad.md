@@ -18,7 +18,7 @@ terminado.**
 | Clase de contorno | **S** |
 | Referencias | **`casas_a.png` (obligatoria)** |
 
-**Prompt.** Es el mismo de la ficha de casas del piloto (`docs/arte_v2/fichas_piloto.md`,
+**Prompt.** Es el mismo de la ficha de casas del piloto (`docs/diseno/arte_v2/fichas_piloto.md`,
 ficha 2), pero con estas 6 casas y la regla de fachada al 50 %:
 
 ```

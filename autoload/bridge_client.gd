@@ -1,6 +1,6 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 extends Node
-## Puente con la app nativa (contrato en docs/arquitectura.md).
+## Puente con la app nativa (contrato en docs/tecnico/arquitectura.md).
 ## - Nativo → Godot: el singleton RutaBridge emite señales (start_level, pause_level,
 ##   resume_level, abort_level, set_muted) y aquí se escuchan.
 ## - Godot → nativo: se llama RutaBridge.notify(evento, json). Todo JSON lleva "v".

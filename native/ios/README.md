@@ -4,7 +4,7 @@
 > `RutaKids/` es la app real con el menú nativo: ver la sección "La app RutaKids" al final.
 > Los dos targets se compilan igual (sección 3); en Xcode se elige cuál correr en el selector de arriba.
 
-Esta carpeta es la mitad de iOS del spike de `docs/arquitectura.md` (sección 6). La mitad de Android ya pasó en un Samsung Galaxy A15 (`native/android/`). Aquí se prueba lo mismo en un iPhone o iPad **real**:
+Esta carpeta es la mitad de iOS del spike de `docs/tecnico/arquitectura.md` (sección 6). La mitad de Android ya pasó en un Samsung Galaxy A15 (`native/android/`). Aquí se prueba lo mismo en un iPhone o iPad **real**:
 
 1. Godot arranca dentro de una app de SwiftUI y avisa `engine_ready`.
 2. El menú nativo abre un nivel y recibe el resultado (`level_finished`, `level_exited`).
@@ -72,7 +72,7 @@ En Xcode:
 
 Comparar con Android (Galaxy A15, build *debug*): menú en 1.9 s, `engine_ready` en 3.7 s, memoria 247 → 253 MB en 10 ciclos.
 
-Los resultados van en `docs/arquitectura.md`, sección 6.
+Los resultados van en `docs/tecnico/arquitectura.md`, sección 6.
 
 ---
 
@@ -87,15 +87,15 @@ Hola. Este repositorio es RutaKids, un juego de Godot para Fundación ADO. Estam
 probando una arquitectura híbrida: app nativa + Godot incrustado. La mitad de
 Android ya funciona; tú vas a hacer la mitad de iOS en esta Mac.
 
-Lee primero native/ios/CLAUDE.md (tus instrucciones), native/ios/README.md y
-docs/arquitectura.md. Trabaja en la rama feature/spike-ios. Respóndeme en español.
+Lee primero docs/proceso/instrucciones_ia/CLAUDE_ios.md (tus instrucciones), native/ios/README.md y
+docs/tecnico/arquitectura.md. Trabaja en la rama feature/spike-ios. Respóndeme en español.
 
 Empieza revisando que la Mac tenga Xcode, XcodeGen y Godot 4.7.2, luego exporta
 main.pck, genera el proyecto y haz que compile. Avísame antes de instalar algo o
 de subir cambios a GitHub.
 ```
 
-El agente de la Mac sigue `native/ios/CLAUDE.md`.
+El agente de la Mac sigue `docs/proceso/instrucciones_ia/CLAUDE_ios.md`.
 
 ---
 

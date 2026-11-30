@@ -3,7 +3,7 @@ import Foundation
 import SwiftGodot
 import SwiftGodotKit
 
-/// Puente con Godot (contrato en docs/arquitectura.md, sección 3).
+/// Puente con Godot (contrato en docs/tecnico/arquitectura.md, sección 3).
 /// En iOS Godot no registra un singleton: la app busca el nodo
 /// /root/BridgeClient/HostBridge y le habla con un solo texto "nombre|json":
 /// - Nativo → Godot: HostBridge.receive_packet("start_level|{...}")

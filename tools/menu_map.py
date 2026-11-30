@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Creación y desarrollo: Dylan Isaac Mancilla López
-"""Mapa de la selección de niveles en una sola pantalla (docs/plan_menus_mapa.md).
+"""Mapa de la selección de niveles en una sola pantalla (docs/proceso/plan_menus_mapa.md).
 
 El camino hace una "S": paradas 1 a 4 arriba (de izquierda a derecha), vuelta en U a
 la derecha y paradas 5 a 8 abajo (de regreso). Cada parada es su destino del juego y un

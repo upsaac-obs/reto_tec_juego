@@ -1,6 +1,6 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 extends TestCase
-## Decorado de la ciudad (CityDresser, docs/plan_visual.md): solo adorna. No tiene
+## Decorado de la ciudad (CityDresser, docs/diseno/plan_visual.md): solo adorna. No tiene
 ## colisiones ni grupos, no pisa los carriles, deja libre la zona de cada pieza de
 ## Rules y pone el ícono del destino. Recorre los niveles 0 a 8.
 

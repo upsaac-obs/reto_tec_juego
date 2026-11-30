@@ -11,7 +11,7 @@ struct LevelResult {
     let durationSeconds: Int
 }
 
-/// Lo único que guarda la app (docs/sprint_15_28_oct.md, sección 5.2). Nada personal:
+/// Lo único que guarda la app (docs/proceso/sprint_15_28_oct.md, sección 5.2). Nada personal:
 /// modo de juego, kiosco, tutorial visto, y por nivel: estrellas, puntos y faltas.
 /// Claves (las mismas que usa Android): mode, kiosk, tutorial_done,
 /// level_<id>_stars, level_<id>_points, level_<id>_infractions,

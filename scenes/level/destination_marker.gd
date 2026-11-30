@@ -2,7 +2,7 @@
 extends Node2D
 ## Ícono redondo y dorado que flota sobre el edificio del destino (sin texto), para que
 ## una niña o un niño que todavía no lee vea a dónde va. Lo pone CityDresser.
-## Dibujo con primitivas hasta tener la hoja de íconos de docs/plan_visual.md (§4, #5).
+## Dibujo con primitivas hasta tener la hoja de íconos de docs/diseno/plan_visual.md (§4, #5).
 
 const Palette := preload("res://autoload/game_state.gd")
 

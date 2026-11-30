@@ -2,7 +2,7 @@
 
 Ficha de diseño para programar el nivel sin preguntas. Decálogo 6, «Evita distracciones». Frase: **«El celular espera, la calle no.»** (`FRASE_06`).
 
-Fuentes que manda esta ficha: el documento de diseño, `docs/plan_cierre.md` (Peque tiene **las mismas reglas** que Grande) y `CLAUDE.md`.
+Fuentes que manda esta ficha: el documento de diseño, `docs/proceso/plan_cierre.md` (Peque tiene **las mismas reglas** que Grande) y `CLAUDE.md`.
 
 ---
 

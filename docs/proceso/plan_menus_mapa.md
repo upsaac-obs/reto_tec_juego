@@ -50,7 +50,7 @@ Para que Android e iOS dibujen exactamente el mismo mapa sin ajustar coordenadas
 
 ## 3. Arte nuevo (lote 10 de Codex)
 
-El mapa reutiliza el arte del juego. A Codex solo se le pide lo de los menús (`docs/arte_v2/codex/lotes/10_menus.md`), en este orden:
+El mapa reutiliza el arte del juego. A Codex solo se le pide lo de los menús (`docs/diseno/arte_v2/codex/lotes/10_menus.md`), en este orden:
 
 | Prioridad | Ficha | Para qué |
 |---|---|---|

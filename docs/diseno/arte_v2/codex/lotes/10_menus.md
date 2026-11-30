@@ -204,7 +204,7 @@ central del 66 % (Android recorta el ícono en círculo o en gota). Sin texto.
 ## Orden y entrega
 
 Prioridad: **10-C, 10-E, 10-A, 10-F, 10-G, 10-B** (ya entregadas) y después **10-D**
-(pictogramas del mapa, `docs/plan_menus_mapa.md`). La 10-H es opcional. Las reglas de entrega son las mismas de los lotes anteriores: guarda en
+(pictogramas del mapa, `docs/proceso/plan_menus_mapa.md`). La 10-H es opcional. Las reglas de entrega son las mismas de los lotes anteriores: guarda en
 `arte_v2/entrada/`, con versiones en `variantes/`, `_REVISAR` si algo no cumple, y
 anótalo en `REPORTE.md`.
 

@@ -15,7 +15,7 @@ No gastan créditos de Pixel Engine. Si algo se quiere animado (perrito que muev
 | 7 | Lugares de Puebla | Centro (niveles 8 a 10) | Media |
 | 8 | Papel picado | Decoración | Baja |
 
-Pendientes de antes (`docs/prompts_assets.md` y `docs/prompts_fase2.md`): botón de luces e iconos de pausa (#16), tiles de cruce y edificios de esquina.
+Pendientes de antes (`docs/proceso/prompts_assets.md` y `docs/proceso/prompts_fase2.md`): botón de luces e iconos de pausa (#16), tiles de cruce y edificios de esquina.
 
 ## 1. Calle definitiva — `assets/tiles/street_tiles.png`
 

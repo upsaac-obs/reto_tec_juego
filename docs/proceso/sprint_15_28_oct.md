@@ -20,7 +20,7 @@ Responsables: **Diego Sánchez**, **Paulo Vélez** y **Ángel Mael**.
   | Reglas (`scenes/rules/`) | `stop_zone`, `crosswalk`, `traffic_light` (con regla de amarillo `check_yellow`), `speed_zone`, `bike_lane`, `blind_crossing`, `checkpoint` y `tutorial_hint` |
   | Personajes (`scenes/actors/`) | `pedestrian` (con `walk_speed`) y `npc_car` |
 
-- **Puente `RutaBridge`:** el lado de Godot está terminado (`autoload/bridge_client.gd`); el contrato está en `docs/arquitectura.md`, secciones 3 y 4.
+- **Puente `RutaBridge`:** el lado de Godot está terminado (`autoload/bridge_client.gd`); el contrato está en `docs/tecnico/arquitectura.md`, secciones 3 y 4.
 - **Android:** el spike funciona en el Galaxy A15 (`native/android/`), pero su menú es de prueba.
 - **iOS:** el kit está escrito (`native/ios/`), pero nunca se ha compilado.
 
@@ -43,7 +43,7 @@ Diego tiene menos niveles porque hace él solo la plataforma completa. En Androi
   - Se apunta `scene_path` y `destination_key` en `data/level_XX.tres`.
   - Su tarjeta de hábito (`assets/ui/habit_cards/card_XX.png`) ya existe.
   - Para generar el mapa y las piezas se puede usar `tools/level_builder.gd`.
-- **Reglas del juego:** donde este plan dice **"a confirmar"**, el detalle no está en el diseño. Se decide en equipo antes de programarlo y se anota en `docs/diseno.md`; no se inventa.
+- **Reglas del juego:** donde este plan dice **"a confirmar"**, el detalle no está en el diseño. Se decide en equipo antes de programarlo y se anota en `docs/diseno/RutaKids_diseno_del_juego.pdf`; no se inventa.
 - **Para probar un nivel:** en el editor, F6 sobre la escena del nivel. Para cambiar de modo, cambiar `GameState.mode`.
 
 ---
@@ -61,7 +61,7 @@ Para todos los niveles, el criterio de terminado es:
 
 Ya están hechos los 3 cruces sin vista (`blind_crossing`). Falta el final, según el diseño: *"al final hay que estacionarse y abrir la puerta cuando ya no viene una bici"*.
 
-1. **Elegir el destino con el equipo:** biblioteca o casa de la abuela. El arte se pide con el prompt #2 de `docs/prompts_fase3.md`; mientras llega, se usa un edificio de `assets/sprites/city/`.
+1. **Elegir el destino con el equipo:** biblioteca o casa de la abuela. El arte se pide con el prompt #2 de `docs/proceso/prompts_fase3.md`; mientras llega, se usa un edificio de `assets/sprites/city/`.
 2. **Pieza nueva `parking_spot`** (`scenes/rules/parking_spot.tscn`): un cajón de estacionamiento junto a la ciclovía, al final de la ruta. El auto tiene que detenerse dentro del cajón.
 3. **Pieza nueva `door_exit`:** al estacionarse aparece el botón **Abrir puerta**. Por la ciclovía pasan 1 o 2 ciclistas (`assets/sprites/vehicles/cyclist_frames.tres`, siguiendo un `Path2D`).
    - Abrir mientras viene un ciclista cerca: **falta**. La puerta no se abre y el copiloto explica.
@@ -88,7 +88,7 @@ Diseño: *"Hay un reloj para llegar a la terminal, pero siempre se llega a tiemp
 
 1. **Reloj en el HUD (solo en Grande):**
    - Cuenta hacia abajo con un tiempo que alcanza de sobra a velocidad legal.
-   - Ícono: prompt #3 de `docs/prompts_fase3.md`; mientras llega, uno provisional.
+   - Ícono: prompt #3 de `docs/proceso/prompts_fase3.md`; mientras llega, uno provisional.
    - Al llegar a cero no pasa nada malo: el copiloto dice algo como "¡Llegamos bien, eso es lo importante!".
 2. **Amarillos:** 2 o 3 `traffic_light` con `check_yellow = true` y tiempos de amarillo largos.
 3. **Pieza nueva `ball_event`:**
@@ -128,14 +128,14 @@ Diseño: *"El celular del auto suena y vibra durante el recorrido. Si el niño l
 Diseño: *"Atardecer, un túnel y lluvia. Aparecen ciclistas con casco y reflejantes. Se evalúa: encender las luces en tramos oscuros."*
 
 1. **Botón de luces** en el HUD:
-   - Ícono #16 de `docs/prompts_assets.md` (apagado y encendido).
+   - Ícono #16 de `docs/proceso/prompts_assets.md` (apagado y encendido).
    - Agrega a `player_car` la propiedad `headlights_on` y dibuja los faros (cono de luz) con un `PointLight2D` o un sprite.
 2. **Pieza nueva `dark_zone`:**
    - Oscurece la pantalla con un `CanvasModulate`, sin shaders pesados.
    - Entrar o seguir dentro sin luces más de 2 s: **falta**. Encenderlas a tiempo: **+10**.
    - Tramos: el atardecer, el túnel (`tunel_entrada.png` y `tunel_salida.png`) y la lluvia.
 3. **Lluvia:** gotas con `GPUParticles2D` ligeras (o `CPUParticles2D`), más los charcos del prompt #3.
-4. **Ciclistas con reflejantes:** el prompt #4 de `docs/prompts_fase3.md`; mientras llega, `cyclist_frames.tres`.
+4. **Ciclistas con reflejantes:** el prompt #4 de `docs/proceso/prompts_fase3.md`; mientras llega, `cyclist_frames.tres`.
 5. **Modo Peque:** el diseño dice que las luces son de Grande. **A confirmar** (propuesta: en Peque el copiloto las enciende solo y lo explica).
 6. Elegir el destino con el equipo.
 
@@ -150,7 +150,7 @@ Diseño: *"Atardecer, un túnel y lluvia. Aparecen ciclistas con casco y refleja
 
 ### Script de textos — Paulo Vélez (entrega 19 oct)
 
-`tools/gen_strings.py` lee `i18n/textos.csv` y genera los textos de cada app (hallazgo H8 de `docs/arquitectura.md`):
+`tools/gen_strings.py` lee `i18n/textos.csv` y genera los textos de cada app (hallazgo H8 de `docs/tecnico/arquitectura.md`):
 
 | App     | Archivo que genera                                      |
 | ------- | ------------------------------------------------------- |
@@ -201,7 +201,7 @@ Godot se inicia **una sola vez** y nunca se destruye: entre un nivel y otro solo
 
 ### 5.3 Arte y textos
 
-- **Arte del menú:** prompts #19 (fondo del menú), #20 (selección de edad) y #21 (ícono de la app) en `docs/prompts_assets.md`.
+- **Arte del menú:** prompts #19 (fondo del menú), #20 (selección de edad) y #21 (ícono de la app) en `docs/proceso/prompts_assets.md`.
 - **Íconos que ya existen:** `assets/ui/level_icons.png`, `assets/ui/icons/` (estrellas, engrane) y `assets/ui/app_icon.png`.
 - **Sin el logo de ADO.** Los colores son los de la paleta de `CLAUDE.md`.
 - **Textos:** salen de los archivos que genera el script de Paulo.
@@ -210,12 +210,12 @@ Godot se inicia **una sola vez** y nunca se destruye: entre un nivel y otro solo
 
 ## 6. Diego Sánchez — iOS (SwiftUI)
 
-Rama `feature/menu-ios`. Necesita la Mac con Xcode y un iPhone o iPad **real**, porque Godot no corre en el simulador. Los pasos para preparar la Mac y las instrucciones para Claude Code están en `native/ios/README.md` y `native/ios/CLAUDE.md`.
+Rama `feature/menu-ios`. Necesita la Mac con Xcode y un iPhone o iPad **real**, porque Godot no corre en el simulador. Los pasos para preparar la Mac y las instrucciones para Claude Code están en `native/ios/README.md` y `docs/proceso/instrucciones_ia/CLAUDE_ios.md`.
 
 1. **Compilar el spike** (15 al 17 oct):
    - `export_pck.sh` → `xcodegen generate` → compilar.
    - Que llegue `engine_ready` y que el nivel 99 dé `level_started` → `level_finished` → `level_exited`.
-   - Anotar en `docs/arquitectura.md`, sección 6, el tiempo de arranque, la memoria y el tamaño.
+   - Anotar en `docs/tecnico/arquitectura.md`, sección 6, el tiempo de arranque, la memoria y el tamaño.
    - **Si el 17 no compila, avisar al equipo ese día con el error.**
 2. **Final del nivel 3** (16 al 17 oct), sección 4.
 3. **Navegación, Inicio y Selección de edad** (18 al 20 oct). Separar el puente (`RutaBridge.swift`) de las pantallas, para que las vistas solo llamen funciones como `startLevel(id)`.

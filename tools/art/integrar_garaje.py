@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Creación y desarrollo: Dylan Isaac Mancilla López
-"""Integra el lote 11 de Codex (garaje, docs/arte_v2/codex/lotes/11_garaje.md).
+"""Integra el lote 11 de Codex (garaje, docs/diseno/arte_v2/codex/lotes/11_garaje.md).
 
 Lee arte_v2/entrada/ (acepta el sufijo _REVISAR) y guarda:
   assets/sprites/garage/car_<id>.png   sprite del juego (huella del auto: 69 × 41)

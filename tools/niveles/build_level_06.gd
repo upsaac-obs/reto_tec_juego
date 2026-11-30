@@ -1,7 +1,7 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 extends SceneTree
 ## Arma levels/level_06.tscn. Luego: python3 tools/make_inherited.py levels/level_06.tscn
-## Las x respetan la regla de espacio de docs/niveles/nivel_06.md (§2):
+## Las x respetan la regla de espacio de docs/diseno/niveles/nivel_06.md (§2):
 ## trigger + ring_distance + cover_duration() × 240 ≤ inicio de la zona siguiente.
 ## La tapa dura lo que el aviso CELULAR_TAPA (4.32 s), así que cada celular que tapa
 ## empuja lo que sigue: +560 px después de Phone1 y +1136 px después de Phone2.

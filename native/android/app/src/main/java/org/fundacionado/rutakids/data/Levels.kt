@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import org.fundacionado.rutakids.R
 
 /**
- * Niveles de la entrega: del 0 al 8 (docs/plan_cierre.md). El id es el level_id del juego
+ * Niveles de la entrega: del 0 al 8 (docs/proceso/plan_cierre.md). El id es el level_id del juego
  * (data/level_XX.tres), así que no se puede reordenar: el 0 siempre abre "Abróchate y arranca".
  */
 data class LevelInfo(

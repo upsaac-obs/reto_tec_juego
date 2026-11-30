@@ -233,7 +233,7 @@ private fun ModeButton(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Nombre corto de cada rule_id del RuleManager (docs/arquitectura.md, sección 3). */
+/** Nombre corto de cada rule_id del RuleManager (docs/tecnico/arquitectura.md, sección 3). */
 private fun ruleName(res: Resources, ruleId: String): String = when (ruleId) {
     "stop" -> res.getString(R.string.REGLA_STOP)
     "red_light" -> res.getString(R.string.REGLA_RED_LIGHT)

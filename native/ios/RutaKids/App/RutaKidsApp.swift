@@ -5,7 +5,7 @@ import SwiftGodotKit
 import SwiftUI
 
 /// App de iOS de RutaKids: menú nativo en SwiftUI y Godot incrustado para los niveles.
-/// Godot arranca una sola vez y nunca se destruye entre niveles (docs/arquitectura.md, H1):
+/// Godot arranca una sola vez y nunca se destruye entre niveles (docs/tecnico/arquitectura.md, H1):
 /// su vista siempre existe y el menú se pone encima mientras no hay nivel abierto.
 @main
 struct RutaKidsApp: App {

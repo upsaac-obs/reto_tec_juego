@@ -3,7 +3,7 @@
 extends Node2D
 ## Portales sobre la calle que cruza: se dibujan encima del tráfico (z_index)
 ## para que los autos que vienen no se vean hasta que salen de abajo.
-## Dibujo provisional hasta tener edificios_esquina.png (docs/prompts_fase2.md).
+## Dibujo provisional hasta tener edificios_esquina.png (docs/proceso/prompts_fase2.md).
 
 const Palette := preload("res://autoload/game_state.gd")
 

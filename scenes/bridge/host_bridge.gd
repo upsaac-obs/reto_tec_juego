@@ -3,7 +3,7 @@ class_name HostBridge
 extends Node
 ## Puente para apps que incrustan Godot y le hablan a un nodo del árbol en vez
 ## de registrar un singleton (iOS con SwiftGodotKit). Mismo contrato que el
-## plugin de Android y el FakeBridge (docs/arquitectura.md, sección 3):
+## plugin de Android y el FakeBridge (docs/tecnico/arquitectura.md, sección 3):
 ## - Nativo → Godot: la app llama receive_packet("comando|json"). Comandos:
 ##   connect, start_level, pause_level, resume_level, abort_level y set_muted
 ##   (json "true" o "false").

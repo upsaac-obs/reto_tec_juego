@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Selección de niveles: mapa de Puebla en una pantalla (docs/plan_menus_mapa.md)
+// MARK: - Selección de niveles: mapa de Puebla en una pantalla (docs/proceso/plan_menus_mapa.md)
 // El camino hace una "S" con las paradas 1 a 8; cada una es su destino del juego y un
 // letrero de talavera con el pictograma del hábito. Todo sale de Resources/menu_map/
 // (tools/menu_map.py), lo mismo que usa Android, así que las dos apps se ven igual.
