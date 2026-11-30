@@ -58,6 +58,10 @@ const NPC_COLORS: Array[Color] = [Palette.COLOR_GLASS, Palette.COLOR_GOLD, Palet
 @export var spawn_interval_max: float = 5.0
 ## En modo peque hay menos tráfico: los intervalos se multiplican por esto.
 @export var peque_traffic_factor: float = 1.8
+## Segundos detenido en los ojos tras los cuales ya no salen autos nuevos hasta
+## que el auto cruce: los que venían terminan de pasar y siempre queda un hueco
+## claro para avanzar (si no, el tráfico podría no dejar de pasar nunca).
+@export var gap_wait: float = 1.2
 
 @onready var _look: Area2D = $Look
 @onready var _entry: Area2D = $Entry
@@ -75,6 +79,8 @@ var _holding: bool = false
 var _busy: Array[Area2D] = []
 var _paths: Array[Path2D] = []
 var _spawn_left: float = 1.0
+## Cuánto lleva detenido en los ojos en esta pasada.
+var _stopped_time: float = 0.0
 
 
 func _ready() -> void:
@@ -94,6 +100,13 @@ func _ready() -> void:
 	_build_traffic_paths()
 
 
+## true mientras se abre el hueco: el auto esperó en los ojos y todavía no cruza.
+func is_making_gap() -> bool:
+	# Sigue hasta que entra al cruce, aunque ya haya arrancado de los ojos: así no
+	# aparece un auto nuevo en el tramo entre los ojos y el cruce.
+	return _looked and not _evaluated and _stopped_time >= gap_wait
+
+
 ## true si un auto que ya se ve viene hacia el cruce o está dentro.
 func is_busy() -> bool:
 	return not _busy.is_empty()
@@ -105,10 +118,11 @@ func _physics_process(delta: float) -> void:
 	if _car != null and _in_look and not _evaluated and _car.speed <= stop_speed:
 		_looked = true
 		_clear_when_stopped = not is_busy()
+		_stopped_time += delta
 	if _holding and not is_busy():
 		_holding = false
 		_car.remove_stop_request(self)
-	if traffic:
+	if traffic and not is_making_gap():
 		_spawn_left -= delta
 		if _spawn_left <= 0.0:
 			_spawn()
@@ -148,6 +162,7 @@ func _on_entry_exited(area: Area2D) -> void:
 	_evaluated = false
 	_looked = false
 	_clear_when_stopped = true
+	_stopped_time = 0.0
 
 
 func _on_car_restarted() -> void:
@@ -158,6 +173,7 @@ func _on_car_restarted() -> void:
 	_looked = false
 	_clear_when_stopped = true
 	_in_look = false
+	_stopped_time = 0.0
 	_car = null
 
 

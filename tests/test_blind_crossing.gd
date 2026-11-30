@@ -132,6 +132,31 @@ func run() -> void:
 	GameState.mode = GameState.MODE_GRANDE
 	check(interval_peque >= crossing.spawn_interval_min * crossing.peque_traffic_factor and interval_grande <= crossing.spawn_interval_max, "en modo peque los autos salen menos seguido")
 
+	# 6. Con tráfico muy seguido, esperar en los ojos siempre abre un hueco
+	await clear_traffic()
+	crossing.traffic = true
+	crossing.spawn_interval_min = 0.3
+	crossing.spawn_interval_max = 0.5
+	var faults_before: int = rm.infractions.get(&"look", 0)
+	var points_before := rm.points
+	await approach_and_stop(0.1)
+	crossing.spawn_car(0, 680.0)
+	crossing.spawn_car(1, 600.0)
+	await wait(0.3)
+	var waited := 0.0
+	var seen_busy := false
+	while (crossing.is_busy() or waited < crossing.gap_wait) and waited < 12.0:
+		await get_tree().physics_frame
+		waited += get_physics_process_delta_time()
+		seen_busy = seen_busy or crossing.is_busy()
+	check(seen_busy, "hay autos cruzando mientras espera")
+	check(crossing.is_making_gap(), "esperando en los ojos dejan de salir autos nuevos")
+	check(not crossing.is_busy(), "aun con mucho tráfico el cruce se libera esperando (%.1f s)" % waited)
+	await pass_crossing()
+	check(rm.infractions.get(&"look", 0) == faults_before and rm.points == points_before + 10, "al cruzar en el hueco da +10, sin falta")
+	check(not crossing.is_making_gap(), "ya cruzado, el tráfico vuelve a salir")
+	crossing.traffic = false
+
 	driver.stop_driving()
 	driver.queue_free()
 	release_inputs()

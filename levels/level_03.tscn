@@ -27,8 +27,6 @@ texture = ExtResource("8_abuela")
 
 [node name="BlindCrossing1" type="Node2D" parent="Rules" instance=ExtResource("2_j4ks3")]
 position = Vector2(1300, 0)
-spawn_interval_min = 1.8
-spawn_interval_max = 3.5
 
 
 [node name="CheckpointAfterCrossing1" type="Node2D" parent="Rules" instance=ExtResource("4_wrb7r")]
@@ -37,8 +35,6 @@ position = Vector2(1700, 0)
 
 [node name="BlindCrossing2" type="Node2D" parent="Rules" instance=ExtResource("2_j4ks3")]
 position = Vector2(2900, 0)
-spawn_interval_min = 1.8
-spawn_interval_max = 3.5
 
 
 [node name="CheckpointAfterCrossing2" type="Node2D" parent="Rules" instance=ExtResource("4_wrb7r")]
@@ -47,8 +43,6 @@ position = Vector2(3300, 0)
 
 [node name="BlindCrossing3" type="Node2D" parent="Rules" instance=ExtResource("2_j4ks3")]
 position = Vector2(4500, 0)
-spawn_interval_min = 1.8
-spawn_interval_max = 3.5
 
 
 [node name="CheckpointAfterCrossing3" type="Node2D" parent="Rules" instance=ExtResource("4_wrb7r")]
