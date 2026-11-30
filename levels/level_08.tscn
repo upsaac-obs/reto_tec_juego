@@ -85,6 +85,11 @@ peque_message_key = "L08_CAMION_PEQUE"
 road_width = 256.0
 
 
+[node name="Cyclist3" type="Node2D" parent="Rules" instance=ExtResource("7_fglid")]
+position = Vector2(3900, 0)
+cyclist_end_x = 1100.0
+
+
 [node name="BusStop1" type="Node2D" parent="Rules" instance=ExtResource("11_equp3")]
 position = Vector2(5200, 0)
 passengers_off = Array[SpriteFrames]([ExtResource("27_teen")])
@@ -113,6 +118,12 @@ light_offset = Vector2(-28, 260)
 [node name="Checkpoint2" type="Node2D" parent="Rules" instance=ExtResource("9_trcpr")]
 position = Vector2(7300, 0)
 road_width = 256.0
+
+
+[node name="Cyclist4" type="Node2D" parent="Rules" instance=ExtResource("7_fglid")]
+position = Vector2(7400, 0)
+cyclist_speed = 90.0
+cyclist_end_x = 1000.0
 
 
 [node name="HintClimax" type="Node2D" parent="Rules" instance=ExtResource("3_i0ocl")]
