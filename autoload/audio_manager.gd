@@ -6,16 +6,26 @@ extends Node
 ## de aquí sale por los buses "Musica" y "Efectos", que mandan a Master, así que
 ## el silencio ya se respeta sin revisar nada aquí.
 ##
-## Los archivos se generan con tools/gen_sfx.py y tools/gen_music.py.
+## Los efectos se generan con tools/gen_sfx.py. La música es de OpenGameArt.org,
+## licencia CC0 (autores en los créditos, CREDITOS_MUSICA_*).
 ## API:
 ##   play_sfx(&"horn")                 efecto corto (sigue sonando en pausa)
 ##   start_loop(&"engine") / stop_loop(&"engine") / stop_all_loops()
 ##   set_loop_pitch(&"engine", 1.3)    p. ej. el motor según la velocidad
-##   play_music() / stop_music()       música del nivel en bucle
+##   play_music() / stop_music()       música del nivel en bucle (una al azar de
+##                                     MUSIC_LEVELS, nunca la misma dos veces seguidas)
+##   play_music(MUSIC_CREDITS)         una música en particular
 ##   set_music_enabled(false)          apaga solo la música
 
 const SFX_PATH := "res://assets/audio/sfx/%s.wav"
-const MUSIC_LEVEL := "res://assets/audio/musica/nivel.ogg"
+## Música de los niveles: cada nivel toca una al azar.
+const MUSIC_LEVELS: Array[String] = [
+	"res://assets/audio/musica/nivel_pure_raceway.ogg",
+	"res://assets/audio/musica/nivel_happy_beat.ogg",
+	"res://assets/audio/musica/nivel_the_arplands.ogg",
+	"res://assets/audio/musica/nivel_funked_up.ogg",
+]
+const MUSIC_CREDITS := "res://assets/audio/musica/nivel_the_arplands.ogg"
 const MUSIC_MENU_JINGLE := "res://assets/audio/musica/menu_jingle.ogg"
 const BUS_MUSIC := &"Musica"
 const BUS_SFX := &"Efectos"
@@ -29,7 +39,7 @@ const LOOPS := {
 }
 
 ## Volumen de la música (bajito para que la voz del copiloto se entienda).
-@export var music_volume_db: float = -24.0
+@export var music_volume_db: float = -27.0
 ## Cuánto baja la música mientras habla el copiloto, y en cuántos segundos
 ## regresa al terminar la voz.
 @export var duck_db: float = 9.0
@@ -55,6 +65,7 @@ var _cache: Dictionary[StringName, AudioStream] = {}
 var _duck_tween: Tween
 ## Cada voz nueva invalida el regreso de volumen de la anterior.
 var _duck_id: int = 0
+var _last_level_music: String = ""
 
 
 func _init() -> void:
@@ -154,8 +165,10 @@ func set_loop_pitch(loop_name: StringName, pitch: float) -> void:
 
 # --- Música -------------------------------------------------------------------
 
-## Pone una música (por defecto la del nivel). Si ya suena esa misma, la deja.
-func play_music(path := MUSIC_LEVEL, loop := true) -> void:
+## Pone una música (sin path: una de MUSIC_LEVELS al azar). Si ya suena esa misma, la deja.
+func play_music(path := "", loop := true) -> void:
+	if path == "":
+		path = pick_level_music()
 	if _music.playing and _music.stream and _music.stream.resource_path == path:
 		return
 	if not ResourceLoader.exists(path):
@@ -170,6 +183,13 @@ func play_music(path := MUSIC_LEVEL, loop := true) -> void:
 	_music.play()
 	_music_tween = create_tween()
 	_music_tween.tween_property(_music, "volume_db", 0.0, music_fade)
+
+
+## Una música de nivel al azar, distinta de la última que sonó.
+func pick_level_music() -> String:
+	var options := MUSIC_LEVELS.filter(func(p: String) -> bool: return p != _last_level_music)
+	_last_level_music = options[randi() % options.size()]
+	return _last_level_music
 
 
 func stop_music() -> void:

@@ -62,7 +62,7 @@ class MenuAudio(context: Context) {
 
     private companion object {
         const val TAP_VOLUME = 0.8f
-        const val MUSIC_VOLUME = 0.45f
+        const val MUSIC_VOLUME = 0.3f
     }
 }
 

@@ -25,11 +25,21 @@ func run() -> void:
 			no_loop.append(loop_name)
 	check(no_loop.is_empty(), "los .wav de bucle se importan en bucle %s" % no_loop)
 
-	var music := load(AudioManager.MUSIC_LEVEL) as AudioStreamOggVorbis
-	check(music != null and music.loop, "la música del nivel se importa en bucle")
-	var length := music.get_length() if music else 0.0
-	# Bucle largo (unos 2 min) para que no se sienta repetitivo, pero no tanto que pese.
-	check(length >= 60.0 and length <= 150.0, "la música dura entre 60 y 150 s (%.1f)" % length)
+	for path in AudioManager.MUSIC_LEVELS:
+		var music := load(path) as AudioStreamOggVorbis
+		check(music != null and music.loop, "%s se importa en bucle" % path.get_file())
+	var picks: Array[String] = []
+	for i in 12:
+		picks.append(AudioManager.pick_level_music())
+	var repeated := false
+	for i in range(1, picks.size()):
+		repeated = repeated or picks[i] == picks[i - 1]
+	check(not repeated, "la música del nivel no repite la misma dos veces seguidas")
+	var distinct := {}
+	for pick in picks:
+		distinct[pick] = true
+	check(distinct.size() >= 3, "la música del nivel va cambiando entre varias canciones")
+	check(ResourceLoader.exists(AudioManager.MUSIC_CREDITS), "existe la música de los créditos")
 
 	AudioManager.play_sfx(&"horn")
 	AudioManager.start_loop(&"engine")

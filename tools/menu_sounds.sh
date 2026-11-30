@@ -5,7 +5,7 @@
 #   menu_tap     "pop" corto al tocar un botón (sintetizado)
 #   menu_locked  dos tonos graves al tocar una parada cerrada (sintetizado)
 #   menu_unlock  el "ding" de acierto del juego (assets/audio/sfx/good.wav), al llegar el auto
-#   menu_music   la música del juego (assets/audio/musica/nivel.ogg), en bucle en los menús
+#   menu_music   Happy Clappy Loop (assets/audio/musica/menu_happy_clappy.ogg, CC0), en bucle en menú y mapa
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 android="$root/native/android/app/src/main/res/raw"
@@ -20,7 +20,7 @@ ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=0.55*sin(2*PI*(620+2400*t)*t)*ex
 ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=0.45*sin(2*PI*if(lt(t\,0.11)\,330\,247)*t)*exp(-16*mod(t\,0.11)):s=44100:d=0.24" \
   -af "lowpass=f=2500,afade=t=in:d=0.004" "${sfx[@]}" "$tmp/menu_locked.m4a"
 ffmpeg -y -loglevel error -i "$root/assets/audio/sfx/good.wav" "${sfx[@]}" "$tmp/menu_unlock.m4a"
-ffmpeg -y -loglevel error -i "$root/assets/audio/musica/nivel.ogg" -ac 2 -c:a aac -b:a 96k \
+ffmpeg -y -loglevel error -i "$root/assets/audio/musica/menu_happy_clappy.ogg" -ac 2 -c:a aac -b:a 96k \
   -movflags +faststart -map_metadata -1 "$tmp/menu_music.m4a"
 
 for f in "$tmp"/*.m4a; do

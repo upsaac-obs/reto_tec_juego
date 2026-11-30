@@ -46,7 +46,7 @@ final class AudioManager: ObservableObject {
         // Los observadores didSet no se ejecutan al asignar dentro del init.
         isMusicEnabled = defaults.object(forKey: "audio_music_on") as? Bool ?? true
         isSoundEnabled = defaults.object(forKey: "audio_sound_on") as? Bool ?? true
-        musicVolume = defaults.object(forKey: "audio_music_volume") as? Float ?? 0.7
+        musicVolume = defaults.object(forKey: "audio_music_volume") as? Float ?? 0.45
         soundVolume = defaults.object(forKey: "audio_sound_volume") as? Float ?? 1.0
         configureSession()
         prepareMusic()

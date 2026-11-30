@@ -34,6 +34,14 @@ const LINES: Array = [
 	["small", "CREDITOS_GODOT"],
 	["small", "CREDITOS_FUENTE"],
 	["small", "CREDITOS_VOZ"],
+	["gap", ""],
+	["head", "CREDITOS_MUSICA"],
+	["small", "CREDITOS_MUSICA_1"],
+	["small", "CREDITOS_MUSICA_2"],
+	["small", "CREDITOS_MUSICA_3"],
+	["small", "CREDITOS_MUSICA_4"],
+	["small", "CREDITOS_MUSICA_5"],
+	["small", "CREDITOS_MUSICA_LICENCIA"],
 ]
 
 ## Píxeles por segundo que sube el texto.
@@ -89,6 +97,7 @@ func _ready() -> void:
 	root.add_child(_ending)
 
 	AudioManager.play_sfx(&"celebration")
+	AudioManager.play_music(AudioManager.MUSIC_CREDITS)
 
 
 func _make_line(kind: String, key: String) -> Control:

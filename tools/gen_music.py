@@ -2,7 +2,10 @@
 # Creación y desarrollo: Dylan Isaac Mancilla López
 """Genera la música de RutaKids y la convierte a .ogg con ffmpeg.
 
-- assets/audio/musica/nivel.ogg: rock de juego de carreras, alegre y con ritmo,
+Ya no se usa para la música de los niveles (ahora son canciones CC0 de
+OpenGameArt, ver AudioManager.MUSIC_LEVELS); main() solo genera menu_jingle.ogg.
+render_level_loop() queda por si se quiere volver a probar:
+- nivel.ogg (ya no está en el juego): rock de juego de carreras, alegre y con ritmo,
   en Do mayor a 132 BPM y 64 compases (unos 116 s, para que no se sienta
   repetitivo). Guitarras y bajo de cuerda pulsada (Karplus-Strong): guitarra
   rítmica con acordes de quinta y un poco de distorsión, guitarra que lleva la
@@ -540,7 +543,6 @@ def to_ogg(x: np.ndarray, out: Path, peak: float = 0.8) -> None:
 
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    to_ogg(render_level_loop(), OUT_DIR / "nivel.ogg")
     to_ogg(render_menu_jingle(), OUT_DIR / "menu_jingle.ogg")
     return 0
 
