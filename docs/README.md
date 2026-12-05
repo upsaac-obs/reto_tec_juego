@@ -9,6 +9,15 @@
 | [manual_tecnico.md](manual_tecnico.md) | Arquitectura, código, cómo agregar un nivel, pruebas y herramientas |
 | [licencias.md](licencias.md) | Lo que se usó de terceros (voz, música, fuente, motor) y con qué permiso |
 
+## Operación (`operacion/`)
+
+| Documento | Qué tiene |
+| --- | --- |
+| [plan_migracion.md](operacion/plan_migracion.md) | Plan de migración: fases, actualizaciones, regreso y riesgos |
+| [validacion_infraestructura.md](operacion/validacion_infraestructura.md) | Requisitos de la máquina y de los dispositivos, y el script `tools/validar_infraestructura.sh` |
+| [monitoreo.md](operacion/monitoreo.md) | Monitoreo sin telemetría: pruebas, herramientas del dispositivo, registro de tablets |
+| [calidad_servicio.md](operacion/calidad_servicio.md) | Objetivos de servicio, lista de aceptación del piloto, incidencias y brechas |
+
 ## Diseño (`diseno/`)
 
 | Documento | Qué tiene |

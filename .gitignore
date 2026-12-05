@@ -13,3 +13,6 @@ __pycache__/
 /arte_v2/
 # Local secrets written by `elevenlabs onboard`
 /.env
+
+# Reportes locales de validacion
+/docs/operacion/reportes/
